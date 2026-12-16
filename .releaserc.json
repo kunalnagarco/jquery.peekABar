@@ -8,6 +8,7 @@
         "releaseRules": [
           { "breaking": true, "release": "major" },
           { "type": "chore", "release": "patch" },
+          { "type": "chore", "scope": "deps", "release": false },
           { "type": "refactor", "release": "patch" }
         ]
       }

@@ -40,12 +40,16 @@ formats and the supported jQuery versions.
    [Conventional Commits](https://www.conventionalcommits.org/). They decide the
    next version:
 
-   | Commit                                  | Release |
-   | --------------------------------------- | ------- |
-   | `feat!:` or a `BREAKING CHANGE:` footer | Major   |
-   | `feat:`                                 | Minor   |
-   | `fix:`, `perf:`, `chore:`, `refactor:`  | Patch   |
-   | `docs:`, `test:`, `ci:`, `build:`       | None    |
+   | Commit                                            | Release |
+   | ------------------------------------------------- | ------- |
+   | `feat!:` or a `BREAKING CHANGE:` footer           | Major   |
+   | `feat:`                                           | Minor   |
+   | `fix:`, `perf:`, `chore:`, `refactor:`            | Patch   |
+   | `docs:`, `test:`, `ci:`, `build:`, `chore(deps):` | None    |
+
+Use `chore(deps):` for development dependencies, which never reach users. Use
+`fix(deps):` when an update changes what users get, such as a security fix in a
+runtime dependency, or in esbuild or Sass if it affects the built files.
 
 ## CI
 
