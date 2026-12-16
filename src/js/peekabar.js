@@ -90,6 +90,7 @@
       this._autohidePending = false;
       this._hovered = false;
       this._focused = false;
+      this._interrupted = false;
 
       // Bound so they can be passed around, e.g. $('button').on('click', bar.show)
       this.show = this.show.bind(this);
@@ -128,10 +129,13 @@
     show(args) {
       const { animation, opacity, autohide, onShow } = this.settings;
       const duration = this._getDuration();
-      const done = () => onShow.call(this, args);
+      const done = () => {
+        this._releaseHeight();
+        onShow.call(this, args);
+      };
       const isHidden = this.bar.css('display') === 'none';
 
-      this.bar.stop(true);
+      this._stopAnimation();
 
       if (args) {
         this._setMessage(args);
@@ -167,10 +171,13 @@
     hide() {
       const { animation, onHide } = this.settings;
       const duration = this._getDuration();
-      const done = () => onHide.call(this);
+      const done = () => {
+        this._releaseHeight();
+        onHide.call(this);
+      };
 
       this._cancelAutohide();
-      this.bar.stop(true);
+      this._stopAnimation();
 
       if (animation.type === 'fade') {
         this.bar.animate({ opacity: 0 }, duration, () => {
@@ -205,6 +212,22 @@
         .css(position === 'bottom' ? 'bottom' : 'top', 0)
         .hide()
         .appendTo(document.body || document.documentElement);
+    }
+
+    _stopAnimation() {
+      this._interrupted = this._interrupted || this.bar.is(':animated');
+      this.bar.stop(true);
+    }
+
+    /**
+     * After an interrupted slide, jQuery leaves the bar with a fixed height, which
+     * would cut off a longer message.
+     */
+    _releaseHeight() {
+      if (this._interrupted) {
+        this.bar.css('height', '');
+        this._interrupted = false;
+      }
     }
 
     _getDuration() {

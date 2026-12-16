@@ -188,6 +188,24 @@ describe.each([
     expect(isVisible(bar)).toBe(false);
   });
 
+  it('does not keep a fixed height after an interruption', () => {
+    const bar = new $.peekABar({ animation });
+
+    bar.show();
+    vi.advanceTimersByTime(DURATION / 2);
+    bar.hide();
+    finishAnimation();
+    expect(bar.bar[0].style.height).toBe('');
+
+    bar.show();
+    vi.advanceTimersByTime(DURATION / 2);
+    bar.hide();
+    vi.advanceTimersByTime(DURATION / 4);
+    bar.show();
+    finishAnimation();
+    expect(bar.bar[0].style.height).toBe('');
+  });
+
   it('can be shown again after hiding', () => {
     const bar = new $.peekABar({ animation, opacity: 0.8 });
     bar.show();
