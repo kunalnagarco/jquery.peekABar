@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { build } from 'esbuild';
 
@@ -76,6 +77,62 @@ for (const [version, jquery] of Object.entries(JQUERY_VERSIONS)) {
     });
   });
 }
+
+test.describe('in the page', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('about:blank');
+    await page.setContent(`<!doctype html><html lang="en"><title>Test</title>
+      <main style="height: 3000px; position: relative; z-index: 100">
+        <h1>Page</h1>
+      </main></html>`);
+    await page.addStyleTag({ path: STYLES });
+    await page.addScriptTag({ path: JQUERY_VERSIONS['4.x'] });
+    await page.addScriptTag({ path: PLUGIN });
+  });
+
+  test('stays on top of the page while scrolling', async ({ page }) => {
+    const bar = page.getByRole('status');
+    await page.evaluate(() =>
+      $.peekABar({ animation: { duration: 0 } }).show(),
+    );
+    await page.evaluate(() => window.scrollTo(0, 1000));
+
+    expect((await bar.boundingBox()).y).toBe(0);
+    const topmost = await page.evaluate(
+      () => document.elementFromPoint(10, 10).className,
+    );
+    expect(topmost).toBe('peek-a-bar');
+  });
+
+  test('hides by itself with autohide', async ({ page }) => {
+    const bar = page.getByRole('status');
+    await page.evaluate(() =>
+      $.peekABar({
+        autohide: true,
+        delay: 400,
+        animation: { duration: 50 },
+      }).show(),
+    );
+
+    await expect(bar).toBeVisible();
+    await expect(bar).toBeHidden();
+  });
+
+  test('has no detectable accessibility problems', async ({ page }) => {
+    await page.evaluate(() =>
+      $.peekABar({
+        html: 'Saved. <a href="#undo" style="color: #000">Undo</a>',
+        closeOnClick: true,
+        animation: { duration: 0 },
+      }).show(),
+    );
+    await expect(page.getByRole('status')).toBeVisible();
+
+    const { violations } = await new AxeBuilder({ page }).analyze();
+
+    expect(violations).toEqual([]);
+  });
+});
 
 test.describe('module formats', () => {
   const bundle = async (contents) => {
