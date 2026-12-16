@@ -118,10 +118,82 @@ test.describe('in the page', () => {
     await expect(bar).toBeHidden();
   });
 
+  test('has a usable close button', async ({ page }) => {
+    await page.evaluate(() =>
+      $.peekABar({
+        text: 'A long message that has to wrap. '.repeat(12),
+        closeButton: true,
+        animation: { duration: 50 },
+      }).show(),
+    );
+    const button = page.getByRole('button', { name: 'Close' });
+    const bar = page.locator('.peek-a-bar');
+    await expect(button).toBeVisible();
+    const icon = await button.evaluate(
+      (element) => getComputedStyle(element, '::before').content,
+    );
+    expect(icon).toBe('"×"');
+
+    const [box, outer, text] = await Promise.all([
+      button.boundingBox(),
+      bar.boundingBox(),
+      page.evaluate(() => {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector('.peek-a-bar-content'));
+        return range.getBoundingClientRect().toJSON();
+      }),
+    ]);
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+    expect(box.x + box.width).toBeLessThanOrEqual(outer.width);
+    expect(box.x).toBeGreaterThanOrEqual(text.right);
+
+    await page.keyboard.press('Tab');
+    await expect(button).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(bar).toBeHidden();
+  });
+
+  test('waits to autohide until the pointer leaves', async ({ page }) => {
+    const bar = page.locator('.peek-a-bar');
+    await page.mouse.move(200, 10);
+    await page.evaluate(() =>
+      $.peekABar({
+        autohide: true,
+        delay: 400,
+        animation: { duration: 50 },
+      }).show(),
+    );
+    await expect(bar).toBeVisible();
+    await page.mouse.move(210, 12);
+
+    await page.waitForTimeout(900);
+    await expect(bar).toBeVisible();
+
+    await page.mouse.move(200, 500);
+    await expect(bar).toBeHidden();
+  });
+
+  test('respects reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+
+    const visible = await page.evaluate(() => {
+      const bar = $.peekABar({ animation: { duration: 5000 } });
+      const states = [];
+      bar.show();
+      states.push(bar.bar.is(':visible'));
+      bar.hide();
+      states.push(bar.bar.is(':visible'));
+      return states;
+    });
+
+    expect(visible).toEqual([true, false]);
+  });
+
   test('has no detectable accessibility problems', async ({ page }) => {
     await page.evaluate(() =>
       $.peekABar({
         html: 'Saved. <a href="#undo" style="color: #000">Undo</a>',
+        closeButton: true,
         closeOnClick: true,
         animation: { duration: 0 },
       }).show(),

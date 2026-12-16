@@ -287,6 +287,194 @@ describe('autohide', () => {
   });
 });
 
+describe('pauseOnHover', () => {
+  const options = { autohide: true, delay: DELAY, animation: slide };
+  const shownBar = (extra) => {
+    const bar = new $.peekABar({ ...options, ...extra });
+    bar.show();
+    finishAnimation();
+    return bar;
+  };
+
+  it.each([
+    ['pointer', 'mouseenter', 'mouseleave'],
+    ['focus', 'focusin', 'focusout'],
+  ])(
+    'waits for the %s to leave, then the full delay',
+    (_name, enter, leave) => {
+      const bar = shownBar();
+
+      bar.bar.trigger(enter);
+      vi.advanceTimersByTime(DELAY * 3);
+      expect(isVisible(bar)).toBe(true);
+
+      bar.bar.trigger(leave);
+      vi.advanceTimersByTime(DELAY - 10);
+      expect(isVisible(bar)).toBe(true);
+
+      vi.advanceTimersByTime(10);
+      finishAnimation();
+      expect(isVisible(bar)).toBe(false);
+    },
+  );
+
+  it('keeps waiting while the bar still has focus', () => {
+    const bar = shownBar();
+
+    bar.bar.trigger('mouseenter').trigger('focusin').trigger('mouseleave');
+    vi.advanceTimersByTime(DELAY * 3);
+
+    expect(isVisible(bar)).toBe(true);
+  });
+
+  it('does not schedule another hide when the pointer leaves a closing bar', () => {
+    const onHide = vi.fn();
+    const bar = shownBar({ onHide });
+
+    bar.bar.trigger('mouseenter');
+    bar.hide();
+    bar.bar.trigger('mouseleave');
+    vi.advanceTimersByTime(DELAY * 3);
+
+    expect(onHide).toHaveBeenCalledOnce();
+  });
+
+  it('hides again if the browser never reported the pointer leaving', () => {
+    const bar = shownBar();
+    bar.bar.trigger('mouseenter');
+    bar.hide();
+    finishAnimation();
+
+    bar.show();
+    vi.advanceTimersByTime(DELAY);
+    finishAnimation();
+
+    expect(isVisible(bar)).toBe(false);
+  });
+
+  it('can be turned off', () => {
+    const bar = shownBar({ pauseOnHover: false });
+
+    bar.bar.trigger('mouseenter');
+    vi.advanceTimersByTime(DELAY);
+    finishAnimation();
+
+    expect(isVisible(bar)).toBe(false);
+  });
+});
+
+describe('text', () => {
+  const unsafe = '<img src=x onerror=alert(1)>';
+
+  it('is shown literally and wins over html', () => {
+    const { bar } = new $.peekABar({ text: unsafe, html: '<b>No</b>' });
+
+    expect(bar.text()).toBe(unsafe);
+    expect(bar.children()).toHaveLength(0);
+  });
+
+  it('can be passed to show(), and replaced by html later', () => {
+    const bar = new $.peekABar({ animation: slide });
+
+    bar.show({ text: unsafe });
+    expect(bar.bar.text()).toBe(unsafe);
+
+    bar.show({ html: '<b>Bold</b>' });
+    expect(bar.bar.html()).toBe('<b>Bold</b>');
+
+    bar.show({ text: '' });
+    expect(bar.bar.html()).toBe('');
+  });
+});
+
+describe('closeButton', () => {
+  it('hides the bar and has an accessible name', () => {
+    const onHide = vi.fn();
+    const bar = new $.peekABar({
+      closeButton: true,
+      closeButtonLabel: 'Sluiten',
+      closeOnClick: true,
+      animation: slide,
+      onHide,
+    });
+    bar.show();
+    finishAnimation();
+    const button = bar.bar.find('button');
+    expect(button.attr('aria-label')).toBe('Sluiten');
+
+    button.trigger('click');
+    finishAnimation();
+
+    expect(isVisible(bar)).toBe(false);
+    expect(onHide).toHaveBeenCalledOnce();
+  });
+
+  it('survives a new message and stays out of the announced text', () => {
+    const bar = new $.peekABar({ closeButton: true, text: 'First' });
+
+    bar.show({ html: '<b>Second</b>' });
+
+    expect(bar.bar.find('button')).toHaveLength(1);
+    expect(bar.bar.text()).toBe('Second');
+    expect(bar.bar.find('[role=status]').html()).toBe('<b>Second</b>');
+    expect(bar.bar.attr('role')).toBeUndefined();
+  });
+
+  it('is off by default', () => {
+    expect(new $.peekABar().bar.children()).toHaveLength(0);
+  });
+});
+
+describe('reduced motion', () => {
+  afterEach(() => {
+    delete window.matchMedia;
+  });
+
+  it.each([
+    ['slide', slide],
+    ['fade', fade],
+  ])('shows and hides instantly: %s', (_name, animation) => {
+    window.matchMedia = vi.fn(() => ({ matches: true }));
+    const onShow = vi.fn();
+    const onHide = vi.fn();
+    const bar = new $.peekABar({ animation, onShow, onHide });
+
+    bar.show();
+    expect(isVisible(bar)).toBe(true);
+    expect(onShow).toHaveBeenCalledOnce();
+
+    bar.hide();
+    expect(isVisible(bar)).toBe(false);
+    expect(onHide).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the animation for everyone else', () => {
+    window.matchMedia = vi.fn(() => ({ matches: false }));
+    const onShow = vi.fn();
+
+    new $.peekABar({ animation: slide, onShow }).show();
+
+    expect(onShow).not.toHaveBeenCalled();
+  });
+
+  it('leaves no countdown behind when onShow destroys the bar', () => {
+    window.matchMedia = vi.fn(() => ({ matches: true }));
+    const onHide = vi.fn();
+    const bar = new $.peekABar({
+      autohide: true,
+      onShow() {
+        this.destroy();
+      },
+      onHide,
+    });
+
+    bar.show();
+    vi.runAllTimers();
+
+    expect(onHide).not.toHaveBeenCalled();
+  });
+});
+
 describe('closeOnClick', () => {
   const options = { closeOnClick: true, animation: slide };
   const press = (target, key) => {

@@ -34,6 +34,13 @@ test('the built files keep the license header', () => {
   }
 });
 
+test('the built CSS is plain ASCII, so it can be inlined or concatenated', () => {
+  for (const file of ['jquery.peekabar.css', 'jquery.peekabar.min.css']) {
+    // eslint-disable-next-line no-control-regex -- the ASCII range
+    expect(readFileSync(`dist/css/${file}`, 'utf8')).toMatch(/^[\x00-\x7f]*$/);
+  }
+});
+
 test.describe('commit messages decide the release', () => {
   const [, config] = readJson('.releaserc.json').plugins.find(
     ([name]) => name === '@semantic-release/commit-analyzer',

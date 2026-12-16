@@ -42,6 +42,8 @@ test('every demo shows and hides its bar', async ({ page }) => {
   for (const name of [
     'default',
     'override',
+    'closebutton',
+    'text',
     'padding',
     'bgcolorbar',
     'animationbar',

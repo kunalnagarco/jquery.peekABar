@@ -1,3 +1,5 @@
+@use 'sass:string';
+
 .peek-a-bar {
   box-sizing: border-box; // keep the padding inside the 100% width
   margin: 0;
@@ -7,4 +9,31 @@
   right: 0;
   text-align: center;
   z-index: 9999;
+}
+
+.peek-a-bar-content {
+  padding: 0 2em; // room for the button, on both sides to stay centered
+}
+
+.peek-a-bar-close {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 0.5em;
+  width: 2em;
+  height: 2em;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &::before {
+    // A multiplication sign. Unquoted so that Sass keeps the escape: a literal
+    // one adds a byte order mark, which breaks the CSS once it is concatenated.
+    content: string.unquote('"\\00d7"');
+    font-size: 1.5em;
+    line-height: 1;
+  }
 }
