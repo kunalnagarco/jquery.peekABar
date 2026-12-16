@@ -2,7 +2,7 @@
 #
 # Triggers: push to `master` (excluding version tags) and manual dispatch.
 # Publishes the package to npm and creates the GitHub release via
-# semantic-release.
+# semantic-release, but only after the checks in ci.yml pass.
 #
 # Auth: npm publishing uses OIDC "trusted publishing" (no NPM_TOKEN secret).
 # A trusted publisher for this repo + workflow must be configured on
@@ -17,8 +17,19 @@ on:
       - '*.*'
   workflow_dispatch:
 
+# Never run two releases at once, and never cancel one halfway.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
+  verify:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
   release:
+    needs: verify
     runs-on: ubuntu-latest
     # Least-privilege scopes for the release job:
     #   contents: write        -> semantic-release/git pushes the release
@@ -32,27 +43,8 @@ jobs:
       pull-requests: write
       id-token: write
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: '.nvmrc'
-      # Corepack resolves the Yarn version pinned in package.json's
-      # "packageManager" field. Enable it after setup-node so the yarn
-      # shim binds to the active Node.
-      - name: Enable Corepack
-        run: corepack enable
-      - name: Get node version
-        id: node
-        run: echo "::set-output name=version::$(node -v)"
-      - name: Get node_modules cache
-        uses: actions/cache@v5
-        id: node_modules
-        with:
-          path: |
-            **/node_modules
-          key: ${{ runner.os }}-node_modules-${{ hashFiles('**/yarn.lock') }}-${{ steps.node.outputs.version }}
-      - name: Install dependencies
-        run: yarn install --immutable
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: ./.github/actions/setup
       - name: Create build
         run: yarn build
       # npm auth is handled at publish time via OIDC (see id-token permission

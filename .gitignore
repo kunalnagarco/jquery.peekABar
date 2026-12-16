@@ -13,3 +13,8 @@ dist
 !.yarn/sdks
 !.yarn/versions
 .pnp.*
+
+# Test output
+coverage
+playwright-report
+test-results

@@ -4,196 +4,165 @@
 [![Build](https://github.com/kunalnagarco/jquery.peekABar/actions/workflows/ci.yml/badge.svg)](https://github.com/kunalnagarco/jquery.peekABar/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/@kunalnagarco/jquery-peek-a-bar.svg)](./LICENSE)
 
-A jQuery plugin for a notification bar with customization options.
+A jQuery plugin for showing a notification bar at the top or bottom of the page.
+
+**[Live demo](https://kunalnagarco.github.io/jquery.peekABar/)**
+
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Options](#options)
+- [Callbacks](#callbacks)
+- [Methods](#methods)
+- [Page-wide defaults](#page-wide-defaults)
+- [Accessibility](#accessibility)
+- [Security](#security)
+- [Compatibility](#compatibility)
 
 ## Installation
 
+### With a bundler
+
 ```bash
-npm install @kunalnagarco/jquery-peek-a-bar --save
+npm install @kunalnagarco/jquery-peek-a-bar jquery
 ```
+
+```js
+import $ from 'jquery';
+import '@kunalnagarco/jquery-peek-a-bar';
+import '@kunalnagarco/jquery-peek-a-bar/dist/css/jquery.peekabar.css';
+```
+
+If the page already has a global `jQuery` when the plugin loads, the plugin
+attaches to that one instead of the imported one.
+
+### With script tags
+
+```html
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/@kunalnagarco/jquery-peek-a-bar@5/dist/css/jquery.peekabar.min.css"
+/>
+<script src="https://unpkg.com/jquery@3/dist/jquery.min.js"></script>
+<script src="https://unpkg.com/@kunalnagarco/jquery-peek-a-bar@5/dist/js/jquery.peekabar.min.js"></script>
+```
+
+The stylesheet is required: it fixes the bar to the edge of the screen.
+
+## Quick start
+
+```js
+const bar = $.peekABar({
+  html: 'Your changes were saved.',
+  autohide: true,
+});
+
+bar.show();
+```
+
+`$.peekABar()` creates a hidden bar and returns it. Each call creates a separate
+bar. `new $.peekABar()` does the same thing.
 
 ## Options
 
-### html
+All options are optional.
 
-Use custom HTML as bar text.
+| Option               | Type               | Default                | Description                                                                                                                                                            |
+| -------------------- | ------------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `html`               | `string`           | `'Your Message Here'`  | Content of the bar, inserted as [raw HTML](#security).                                                                                                                 |
+| `autohide`           | `boolean`          | `false`                | Hide the bar automatically after `delay`.                                                                                                                              |
+| `delay`              | `number`           | `3000`                 | Milliseconds from calling `show()` to the automatic hide, including the time the show animation takes.                                                                 |
+| `padding`            | `string`           | `'1em'`                | Any CSS `padding` value.                                                                                                                                               |
+| `backgroundColor`    | `string`           | `'rgb(195, 195, 195)'` | Any CSS `background-color` value.                                                                                                                                      |
+| `animation.type`     | `string`           | `'slide'`              | `'slide'` or `'fade'`.                                                                                                                                                 |
+| `animation.duration` | `number \| string` | `'slow'`               | Milliseconds, or a [jQuery speed](https://api.jquery.com/animate/#duration): `'slow'` (600 ms) or `'fast'` (200 ms).                                                   |
+| `cssClass`           | `string`           | `null`                 | Extra class name, or several separated by spaces. `padding`, `backgroundColor` and `opacity` are inline styles, so overriding them from your class needs `!important`. |
+| `opacity`            | `number \| string` | `'1'`                  | Opacity of the visible bar, from 0 to 1.                                                                                                                               |
+| `position`           | `string`           | `'top'`                | `'top'` or `'bottom'` of the screen.                                                                                                                                   |
+| `closeOnClick`       | `boolean`          | `false`                | Hide the bar when it is clicked, or with the [keyboard](#accessibility).                                                                                               |
 
-Type: `String`
-Default: `Your Message Here`
+## Callbacks
 
-### autohide
+Pass these along with the options. Inside them, `this` is the bar, unless you use
+an arrow function.
 
-Autohide the bar after it is shown.
+| Callback       | Called when                                                                             |
+| -------------- | --------------------------------------------------------------------------------------- |
+| `onShow(args)` | The show animation has finished. `args` is whatever was passed to `show()`.             |
+| `onHide()`     | The hide animation has finished, whether it was started by you, a click, or `autohide`. |
 
-Type: `Boolean`
-Default: `false`
+Calling `hide()` while the bar is still being shown reverses it straight away, so
+`onShow` is not called. The same goes for `show()` and `onHide`.
 
-### delay
-
-Time (in ms) before the bar is hidden if `autohide` is `true`.
-
-Type: `Number`
-Default: `3000`
-
-### padding
-
-Add some padding to the bar.
-
-Type: `String`
-Default: `1em`
-
-### backgroundColor
-
-Add a custom background color to the bar.
-
-Type: `String`
-Default: `rgb(195, 195, 195)`
-
-### animation
-
-The way in which the bar reveals itself.
-
-Type: `Object`
-Example:
-
-```
-animation: {
-    type: 'slide/fade',
-    duration: 'slow/3000(in ms)'
-}
-```
-
-### cssClass
-
-Assign a Custom CSS class to the bar.
-
-Type: `String`
-Default: `empty`
-
-### opacity
-
-Change bar opacity.
-
-Type: `Number`
-Default: `1`
-
-### position
-
-Where should the bar be revealed? Top or bottom of the page?
-
-Type: `String`
-Default: `top`
-Values: `top | bottom`
-
-### closeOnClick
-
-Close the bar by clicking on it.
-
-Type: `Boolean`
-Default: `false`
-
-## Event Methods
-
-### onShow
-
-Called after the bar is shown.
-
-### onHide
-
-Called after the bar is hidden.
-
-## Instance Methods
-
-### bar.show()
-
-Show the bar.
-
-### bar.hide()
-
-Hide the bar.
-
-### bar.destroy()
-
-Remove the bar from the DOM and cancel any pending autohide timer.
-
-## Example
-
-Please check out the complete example below:
-
-```
-// Create a bar
-var bar = $.peekABar({
-    html: 'Custom Message',
-    delay: 2000,
-    autohide: true,
-    padding: '2em',
-    backgroundColor: 'rgb(195, 195, 195)',
-    animation: {
-        type: 'fade',
-        duration: '2000'
-    },
-    opacity: '0.8',
-    cssClass: 'custom-class',
-    position: 'bottom',
-    closeOnClick: true,
-    onShow: function() {
-        console.log('called after bar is shown');
-    },
-    onHide: function() {
-        console.log('called after bar is hidden');
-    }
-});
-
-// Show the bar
-bar.show();
-
-// Hide the bar
-bar.hide();
-
-// Show the bar with custom HTML
-// This call will override the HTML
-// set in any previous definitions.
-bar.show({
-    html: 'Overrides all, puny human.'
+```js
+const bar = $.peekABar({
+  onShow() {
+    console.log('Now showing:', this.bar.text());
+  },
+  onHide() {
+    this.destroy();
+  },
 });
 ```
 
-## Development
+## Methods
 
-This project uses [Yarn 4](https://yarnpkg.com/), pinned via the `packageManager`
-field and managed by [Corepack](https://nodejs.org/api/corepack.html) (bundled
-with Node.js ≥ 16.9). Enable Corepack once, then install and build:
+| Method             | Description                                                                                                             |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `bar.show([args])` | Shows the bar. `args.html` replaces its content, and stays in place for later calls. Restarts the `autohide` countdown. |
+| `bar.hide()`       | Hides the bar and cancels the `autohide` countdown.                                                                     |
+| `bar.destroy()`    | Removes the bar from the page and cancels its animation and countdown without calling `onShow` or `onHide`.             |
 
-```bash
-corepack enable        # activates the pinned Yarn version automatically
-yarn install --immutable
-yarn build
+The methods can be used directly as event handlers:
+
+```js
+$('#dismiss').on('click', bar.hide);
 ```
 
-The Node version is pinned in `.nvmrc`.
+`bar.bar` is the bar's element as a jQuery object, and `bar.settings` holds its
+resolved options.
 
-### Releasing
+## Page-wide defaults
 
-Releases are automated by [semantic-release](https://semantic-release.gitbook.io/)
-on every push to `master` (see `.github/workflows/cd.yml`). Version bumps,
-changelog entries, the GitHub release, and the npm publish all happen in CI —
-never publish from a local machine.
+Change `$.peekABar.defaults` to configure every bar created afterwards:
 
-npm publishing uses **OIDC [trusted publishing](https://docs.npmjs.com/trusted-publishers)**
-rather than a long-lived `NPM_TOKEN`, so no npm secret is stored in the repo and
-every release is published with [provenance](https://docs.npmjs.com/generating-provenance-statements)
-automatically. This requires a one-time setup on npmjs.com: under the package's
-**Settings → Trusted Publisher**, add a GitHub Actions publisher for the
-`kunalnagarco/jquery.peekABar` repository and the `cd.yml` workflow.
+```js
+$.peekABar.defaults.position = 'bottom';
+$.peekABar.defaults.animation.type = 'fade';
+```
 
-## Browser Support
+## Accessibility
 
-All modern browsers are supported. IE11 and below are **not** supported as of v5.0.0.
+- The bar has `role="status"`, which marks it as a polite live region for screen
+  readers. Support for announcing a region as it appears varies, so do not make
+  the bar the only place where critical information is shown.
+- With `closeOnClick`, the bar can be focused with <kbd>Tab</kbd> and closed with
+  <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>Escape</kbd>.
+- Avoid `autohide` for long or important messages: some people need more time to
+  read them.
+- If you change `backgroundColor`, check that the text still has enough contrast.
 
-## Support
+## Security
 
-For any issues/queries, please open a new [Github Issue](https://github.com/kunalnagarco/jquery.peekABar/issues).
+`html` is inserted into the page as is, in both the options and `show()`. Never
+pass it user input directly, as that allows cross-site scripting. Escape it first:
 
-## Share
+```js
+bar.show({ html: $('<span>').text(userInput).prop('outerHTML') });
+```
 
-If you like the plugin, please share it with your friends!
+## Compatibility
+
+- **jQuery**: 1.12 to 4.x. The slim build does not work, because it leaves out
+  animations.
+- **Browsers**: all modern browsers. IE11 and below are not supported as of
+  v5.0.0.
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for how to set up the project, run the
+tests and release. Please report bugs and ask questions in
+[GitHub Issues](https://github.com/kunalnagarco/jquery.peekABar/issues).
+
+## License
+
+[MIT](./LICENSE)

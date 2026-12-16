@@ -1,0 +1,23 @@
+name: Set up project
+description: Installs the pinned Node and Yarn versions and all dependencies.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      with:
+        node-version-file: .nvmrc
+    # Corepack resolves the Yarn version pinned in package.json's
+    # "packageManager" field. Enable it after setup-node so the yarn shim binds
+    # to the active Node.
+    - name: Enable Corepack
+      shell: bash
+      run: corepack enable
+    - name: Cache node_modules
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: '**/node_modules'
+        key: ${{ runner.os }}-node_modules-${{ hashFiles('.nvmrc', 'yarn.lock') }}
+    - name: Install dependencies
+      shell: bash
+      run: yarn install --immutable
