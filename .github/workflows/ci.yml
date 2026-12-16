@@ -32,8 +32,8 @@ jobs:
         run: yarn test
       - name: Create build
         run: yarn build
-      - name: Install Chromium
-        run: yarn playwright install --with-deps --only-shell chromium
+      - name: Install browsers
+        run: yarn playwright install --with-deps --only-shell chromium firefox webkit
       - name: Browser tests
         run: yarn test:e2e
       # Token-free packaging check. npm auth is not verified here: publishing

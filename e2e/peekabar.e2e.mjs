@@ -57,6 +57,18 @@ for (const [version, jquery] of Object.entries(JQUERY_VERSIONS)) {
         await expect(bar).toHaveCSS('opacity', '0.8');
         expect((await bar.boundingBox()).height).toBeCloseTo(full.height);
 
+        // Nor stuck at that height: a longer message has to fit.
+        await page.evaluate(() =>
+          window.bar.show({ html: 'A longer message. '.repeat(40) }),
+        );
+        await page.waitForFunction(() => window.shown === 3);
+        const [height, needed] = await bar.evaluate((element) => [
+          element.clientHeight,
+          element.scrollHeight,
+        ]);
+        expect(height).toBeGreaterThan(full.height);
+        expect(height).toBe(needed);
+
         await page.evaluate(() => window.bar.hide());
         await expect(bar).toBeHidden();
       });
@@ -118,7 +130,7 @@ test.describe('in the page', () => {
     await expect(bar).toBeHidden();
   });
 
-  test('has a usable close button', async ({ page }) => {
+  test('has a usable close button', async ({ page, browserName }) => {
     await page.evaluate(() =>
       $.peekABar({
         text: 'A long message that has to wrap. '.repeat(12),
@@ -147,7 +159,12 @@ test.describe('in the page', () => {
     expect(box.x + box.width).toBeLessThanOrEqual(outer.width);
     expect(box.x).toBeGreaterThanOrEqual(text.right);
 
-    await page.keyboard.press('Tab');
+    if (browserName === 'webkit') {
+      // Safari only tabs to buttons if that is turned on in its settings.
+      await button.focus();
+    } else {
+      await page.keyboard.press('Tab');
+    }
     await expect(button).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(bar).toBeHidden();

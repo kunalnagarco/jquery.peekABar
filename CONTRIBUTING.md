@@ -16,16 +16,16 @@ The Node version is pinned in `.nvmrc`.
 
 ## Commands
 
-| Command           | What it does                                                   |
-| ----------------- | -------------------------------------------------------------- |
-| `yarn build`      | Builds the JS and CSS into `dist/`                             |
-| `yarn lint`       | Checks the code with ESLint and Prettier                       |
-| `yarn format`     | Fixes what ESLint and Prettier can fix                         |
-| `yarn test`       | Runs the unit tests; fails below 100% coverage                 |
-| `yarn test:watch` | Reruns the unit tests on every change                          |
-| `yarn test:e2e`   | Tests `dist/` in Chromium with jQuery 1.12 to 4.x; build first |
+| Command           | What it does                                                                                 |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| `yarn build`      | Builds the JS and CSS into `dist/`                                                           |
+| `yarn lint`       | Checks the code with ESLint and Prettier                                                     |
+| `yarn format`     | Fixes what ESLint and Prettier can fix                                                       |
+| `yarn test`       | Runs the unit tests; fails below 100% coverage                                               |
+| `yarn test:watch` | Reruns the unit tests on every change                                                        |
+| `yarn test:e2e`   | Tests `dist/` in Chromium, Firefox and WebKit (Safari), with jQuery 1.12 to 4.x; build first |
 
-Before the first `yarn test:e2e`, run `yarn playwright install chromium`.
+Before the first `yarn test:e2e`, run `yarn playwright install`.
 
 Unit tests (`src/js/peekabar.test.js`) cover behaviour using a simulated page.
 Browser tests (`e2e/`) cover what needs a real one: layout, animations, module
