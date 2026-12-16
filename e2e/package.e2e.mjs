@@ -19,6 +19,7 @@ test('the npm package contains exactly the expected files', () => {
     'dist/css/jquery.peekabar.css.map',
     'dist/css/jquery.peekabar.min.css',
     'dist/css/jquery.peekabar.min.css.map',
+    'dist/index.d.ts',
     'dist/js/jquery.peekabar.js',
     'dist/js/jquery.peekabar.min.js',
     'dist/js/jquery.peekabar.min.js.map',

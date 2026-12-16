@@ -28,6 +28,8 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Lint
         run: yarn lint
+      - name: Type tests
+        run: yarn test:types
       - name: Unit tests
         run: yarn test
       - name: Create build

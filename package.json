@@ -3,14 +3,16 @@
   "version": "5.2.1",
   "description": "A jQuery plugin for a notification bar with a lot of customization options.",
   "main": "dist/js/jquery.peekabar.js",
+  "types": "dist/index.d.ts",
   "files": [
     "dist"
   ],
   "scripts": {
     "clean": "rm -rf dist",
-    "build": "yarn clean && yarn build:js && yarn build:css",
+    "build": "yarn clean && yarn build:js && yarn build:css && yarn build:types",
     "build:js": "esbuild src/js/peekabar.js --platform=browser --target=es2015 --outfile=dist/js/jquery.peekabar.js && esbuild src/js/peekabar.js --platform=browser --target=es2015 --minify --sourcemap --outfile=dist/js/jquery.peekabar.min.js",
     "build:css": "sass src/scss/peekabar.scss dist/css/jquery.peekabar.css && sass src/scss/peekabar.scss dist/css/jquery.peekabar.min.css --style=compressed --source-map",
+    "build:types": "cp src/types/index.d.ts dist/index.d.ts",
     "watch:js": "esbuild src/js/peekabar.js --platform=browser --target=es2015 --minify --sourcemap --outfile=dist/js/jquery.peekabar.min.js --watch",
     "watch:css": "sass --watch src/scss/peekabar.scss dist/css/jquery.peekabar.min.css --style=compressed --source-map",
     "lint": "eslint . && prettier --check .",
@@ -18,12 +20,19 @@
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:types": "tsc -p src/types",
     "release": "semantic-release"
   },
   "author": "Kunal Nagar <2741371+kunalnagar@users.noreply.github.com>",
   "license": "MIT",
   "peerDependencies": {
+    "@types/jquery": ">=3.5.0 <5",
     "jquery": ">=1.12.0 <5"
+  },
+  "peerDependenciesMeta": {
+    "@types/jquery": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -35,6 +44,7 @@
     "@semantic-release/github": "12.0.10",
     "@semantic-release/npm": "13.2.0",
     "@semantic-release/release-notes-generator": "14.1.1",
+    "@types/jquery": "4.0.1",
     "@vitest/coverage-v8": "5.1.2",
     "conventional-changelog-conventionalcommits": "9.3.1",
     "esbuild": "0.28.2",
@@ -48,6 +58,7 @@
     "prettier": "3.8.1",
     "sass": "1.85.1",
     "semantic-release": "25.0.9",
+    "typescript": "7.0.2",
     "vite": "8.4.4",
     "vitest": "5.1.2"
   },
