@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.3.0](https://github.com/kunalnagarco/jquery.peekABar/compare/v5.2.1...v5.3.0) (2026-12-16)
+
+### Features
+
+* add TypeScript types ([#198](https://github.com/kunalnagarco/jquery.peekABar/issues/198)) ([c091528](https://github.com/kunalnagarco/jquery.peekABar/commit/c091528c97bcb37d2f75523b643f65c28fc86426))
+
 ## [5.2.1](https://github.com/kunalnagarco/jquery.peekABar/compare/v5.2.0...v5.2.1) (2026-12-16)
 
 ### Bug Fixes
