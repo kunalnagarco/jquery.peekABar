@@ -1,5 +1,17 @@
 # Changelog
 
+## [5.2.0](https://github.com/kunalnagarco/jquery.peekABar/compare/v5.1.0...v5.2.0) (2026-12-16)
+
+### Features
+
+* add close button, plain text, hover pause and reduced motion options ([#196](https://github.com/kunalnagarco/jquery.peekABar/issues/196)) ([b5e4146](https://github.com/kunalnagarco/jquery.peekABar/commit/b5e4146579cc175cac2247ced216e0b02672e786))
+
+### Chores
+
+* **deps:** update actions/cache action to v6 ([#191](https://github.com/kunalnagarco/jquery.peekABar/issues/191)) ([8ab8d47](https://github.com/kunalnagarco/jquery.peekABar/commit/8ab8d47b265e1cee799ae983fdd73c0957cbe5cb))
+* **deps:** update node.js to v24.24.0 ([#189](https://github.com/kunalnagarco/jquery.peekABar/issues/189)) ([42d2b62](https://github.com/kunalnagarco/jquery.peekABar/commit/42d2b62313e25e1b5861d5a0642e4f91946ad86e))
+* **deps:** update yarn to v4.19.0 ([#190](https://github.com/kunalnagarco/jquery.peekABar/issues/190)) ([43f6ab7](https://github.com/kunalnagarco/jquery.peekABar/commit/43f6ab79ae71f631c8b9ff5bf076038f35e08bf1))
+
 ## [5.1.0](https://github.com/kunalnagarco/jquery.peekABar/compare/v5.0.3...v5.1.0) (2026-12-16)
 
 ### Features
