@@ -22,6 +22,7 @@ The Node version is pinned in `.nvmrc`.
 | `yarn lint`       | Checks the code with ESLint and Prettier                                                     |
 | `yarn format`     | Fixes what ESLint and Prettier can fix                                                       |
 | `yarn test`       | Runs the unit tests; fails below 100% coverage                                               |
+| `yarn test:types` | Checks the type declarations in `src/types/`                                                 |
 | `yarn test:watch` | Reruns the unit tests on every change                                                        |
 | `yarn test:e2e`   | Tests `dist/` in Chromium, Firefox and WebKit (Safari), with jQuery 1.12 to 4.x; build first |
 
@@ -37,7 +38,8 @@ formats and the supported jQuery versions.
    release.
 2. Keep the default behaviour as it is, unless you are fixing a bug. New features
    are options that are off by default.
-3. Add tests, and update `README.md` if options or behaviour change.
+3. Add tests, and update `README.md` and `src/types/index.d.ts` if options or
+   behaviour change.
 4. Write commit messages as
    [Conventional Commits](https://www.conventionalcommits.org/). They decide the
    next version:

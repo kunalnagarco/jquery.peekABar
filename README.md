@@ -14,6 +14,7 @@ A jQuery plugin for showing a notification bar at the top or bottom of the page.
 - [Callbacks](#callbacks)
 - [Methods](#methods)
 - [Page-wide defaults](#page-wide-defaults)
+- [TypeScript](#typescript)
 - [Accessibility](#accessibility)
 - [Security](#security)
 - [Compatibility](#compatibility)
@@ -134,6 +135,32 @@ Change `$.peekABar.defaults` to configure every bar created afterwards:
 ```js
 $.peekABar.defaults.position = 'bottom';
 $.peekABar.defaults.animation.type = 'fade';
+```
+
+## TypeScript
+
+Types are included. They build on the types for jQuery, so install those too:
+
+```bash
+npm install --save-dev @types/jquery
+```
+
+Importing the plugin adds `$.peekABar()` to jQuery's types. The types of the
+options and the bar are available by name:
+
+```ts
+import $ from 'jquery';
+import peekABar from '@kunalnagarco/jquery-peek-a-bar';
+
+const options: peekABar.Options = { text: 'Saved!', closeButton: true };
+const bar: peekABar.Bar = $.peekABar(options);
+```
+
+The default import needs `esModuleInterop`, which most projects already have on.
+If you load the plugin with a script tag, add this to one of your files instead:
+
+```ts
+/// <reference types="@kunalnagarco/jquery-peek-a-bar" />
 ```
 
 ## Accessibility

@@ -26,35 +26,9 @@
   let instanceCount = 0;
 
   /**
-   * @typedef {object} PeekABarOptions
-   * @property {string} [html] Bar content. Inserted as raw HTML: never pass
-   *   unsanitized user input, use `text` for that.
-   * @property {string|null} [text] Bar content as plain text. Wins over `html`.
-   *   Since 5.2.0.
-   * @property {boolean} [autohide] Hide the bar automatically.
-   * @property {number} [delay] Milliseconds between `show()` and the automatic
-   *   hide. Includes the time the show animation takes.
-   * @property {boolean} [pauseOnHover] Hold off the automatic hide while the
-   *   pointer or keyboard focus is in the bar. The full delay starts again
-   *   afterwards. Since 5.2.0.
-   * @property {string} [padding] Any CSS `padding` value.
-   * @property {string} [backgroundColor] Any CSS `background-color` value.
-   * @property {{type?: 'slide'|'fade', duration?: number|string}} [animation]
-   *   Duration is in milliseconds, or a jQuery speed such as `'slow'`.
-   * @property {string|null} [cssClass] Extra class name(s) for the bar.
-   * @property {number|string} [opacity] Opacity of the visible bar, 0 to 1.
-   * @property {'top'|'bottom'} [position] Edge of the viewport to attach to.
-   * @property {boolean} [closeOnClick] Hide the bar when it is clicked, or when
-   *   Enter, Space or Escape is pressed while it has focus.
-   * @property {boolean} [closeButton] Add a close button. Since 5.2.0.
-   * @property {string} [closeButtonLabel] Name of the close button for screen
-   *   readers. Since 5.2.0.
-   * @property {boolean} [respectReducedMotion] Skip the animation for people who
-   *   prefer reduced motion. Since 5.2.0.
-   * @property {(this: PeekABar, args?: {html?: string, text?: string}) => void} [onShow]
-   *   Called when the show animation completes, with the `show()` argument.
-   * @property {(this: PeekABar) => void} [onHide] Called when the hide
-   *   animation completes.
+   * Every option is documented in src/types/index.d.ts, which is published too.
+   *
+   * @typedef {import('../types/index.js').Options} PeekABarOptions
    */
 
   /** @type {PeekABarOptions} */

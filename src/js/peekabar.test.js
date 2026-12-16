@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import $ from 'jquery';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import './peekabar.js';
@@ -109,6 +110,16 @@ describe('options', () => {
     expect(new $.peekABar({ html: 'Own' }).bar.html()).toBe('Own');
 
     $.peekABar.defaults.html = original;
+  });
+
+  it('has a type declaration for every option', () => {
+    const types = readFileSync('src/types/index.d.ts', 'utf8');
+    const [, options] = types.match(/interface Options \{([\s\S]*?)\n {2}\}/);
+    const declared = [...options.matchAll(/^ {4}(\w+)\?[:(]/gm)];
+
+    expect(declared.map(([, name]) => name).sort()).toEqual(
+      Object.keys($.peekABar.defaults).sort(),
+    );
   });
 
   it('does not modify the defaults or the options passed in', () => {

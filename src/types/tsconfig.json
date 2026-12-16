@@ -1,0 +1,16 @@
+{
+  // Only checks the published type declarations. Kept out of the project root
+  // because esbuild would apply it to the plugin as well.
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "es2020",
+    "lib": ["es2020", "dom"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "esModuleInterop": true,
+    "types": [],
+    "paths": { "@kunalnagarco/jquery-peek-a-bar": ["./index.d.ts"] }
+  },
+  "files": ["index.test-d.ts"]
+}
