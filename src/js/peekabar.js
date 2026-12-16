@@ -28,10 +28,15 @@
   /**
    * @typedef {object} PeekABarOptions
    * @property {string} [html] Bar content. Inserted as raw HTML: never pass
-   *   unsanitized user input.
+   *   unsanitized user input, use `text` for that.
+   * @property {string|null} [text] Bar content as plain text. Wins over `html`.
+   *   Since 5.2.0.
    * @property {boolean} [autohide] Hide the bar automatically.
    * @property {number} [delay] Milliseconds between `show()` and the automatic
    *   hide. Includes the time the show animation takes.
+   * @property {boolean} [pauseOnHover] Hold off the automatic hide while the
+   *   pointer or keyboard focus is in the bar. The full delay starts again
+   *   afterwards. Since 5.2.0.
    * @property {string} [padding] Any CSS `padding` value.
    * @property {string} [backgroundColor] Any CSS `background-color` value.
    * @property {{type?: 'slide'|'fade', duration?: number|string}} [animation]
@@ -41,7 +46,12 @@
    * @property {'top'|'bottom'} [position] Edge of the viewport to attach to.
    * @property {boolean} [closeOnClick] Hide the bar when it is clicked, or when
    *   Enter, Space or Escape is pressed while it has focus.
-   * @property {(this: PeekABar, args?: {html?: string}) => void} [onShow]
+   * @property {boolean} [closeButton] Add a close button. Since 5.2.0.
+   * @property {string} [closeButtonLabel] Name of the close button for screen
+   *   readers. Since 5.2.0.
+   * @property {boolean} [respectReducedMotion] Skip the animation for people who
+   *   prefer reduced motion. Since 5.2.0.
+   * @property {(this: PeekABar, args?: {html?: string, text?: string}) => void} [onShow]
    *   Called when the show animation completes, with the `show()` argument.
    * @property {(this: PeekABar) => void} [onHide] Called when the hide
    *   animation completes.
@@ -50,8 +60,10 @@
   /** @type {PeekABarOptions} */
   const defaults = {
     html: 'Your Message Here',
+    text: null,
     delay: 3000,
     autohide: false,
+    pauseOnHover: false,
     padding: '1em',
     backgroundColor: 'rgb(195, 195, 195)',
     animation: {
@@ -62,6 +74,9 @@
     opacity: '1',
     position: 'top',
     closeOnClick: false,
+    closeButton: false,
+    closeButtonLabel: 'Close',
+    respectReducedMotion: false,
     onShow() {},
     onHide() {},
   };
@@ -72,6 +87,9 @@
     constructor(options) {
       this.settings = $.extend(true, {}, $.peekABar.defaults, options);
       this._autohideTimer = null;
+      this._autohidePending = false;
+      this._hovered = false;
+      this._focused = false;
 
       // Bound so they can be passed around, e.g. $('button').on('click', bar.show)
       this.show = this.show.bind(this);
@@ -81,42 +99,62 @@
       /** The bar's element, as a jQuery object. */
       this.bar = this._createElement();
 
+      /** Holds the message: the bar itself, unless there is a close button. */
+      this._content = this.bar;
+
+      if (this.settings.closeButton) {
+        this._addCloseButton();
+      }
       if (this.settings.closeOnClick) {
         this._enableCloseOnClick();
       }
+      if (this.settings.autohide && this.settings.pauseOnHover) {
+        this._enablePauseOnHover();
+      }
+
+      this._content.attr('role', 'status');
+      this._setMessage(this.settings);
     }
 
     /**
      * Shows the bar, interrupting a hide animation in progress.
      *
-     * @param {{html?: string}} [args] `html` replaces the bar's content.
+     * @param {{html?: string, text?: string}} [args] Replaces the bar's content,
+     *   with HTML or plain text.
      * @returns {void}
      * @example
-     * bar.show({ html: 'Saved!' });
+     * bar.show({ text: 'Saved!' });
      */
     show(args) {
-      const { animation, opacity, autohide, delay, onShow } = this.settings;
-      const duration = toDuration(animation.duration);
+      const { animation, opacity, autohide, onShow } = this.settings;
+      const duration = this._getDuration();
       const done = () => onShow.call(this, args);
+      const isHidden = this.bar.css('display') === 'none';
 
-      clearTimeout(this._autohideTimer);
       this.bar.stop(true);
 
-      if (args && args.html) {
-        this.bar.html(args.html);
+      if (args) {
+        this._setMessage(args);
       }
 
+      if (isHidden) {
+        // Browsers may not report the pointer or focus leaving a hidden bar.
+        this._hovered = false;
+        this._focused = false;
+      }
+
+      // Before animating: without a duration, onShow runs right away and may
+      // already hide or destroy the bar.
+      this._autohidePending = autohide;
+      this._restartAutohide();
+
       if (animation.type === 'fade') {
-        if (this.bar.css('display') === 'none') {
+        if (isHidden) {
           this.bar.css('opacity', 0).show();
         }
         this.bar.animate({ opacity }, duration, done);
       } else {
         this.bar.slideDown(duration, done);
-      }
-
-      if (autohide) {
-        this._autohideTimer = setTimeout(this.hide, delay);
       }
     }
 
@@ -128,10 +166,10 @@
      */
     hide() {
       const { animation, onHide } = this.settings;
-      const duration = toDuration(animation.duration);
+      const duration = this._getDuration();
       const done = () => onHide.call(this);
 
-      clearTimeout(this._autohideTimer);
+      this._cancelAutohide();
       this.bar.stop(true);
 
       if (animation.type === 'fade') {
@@ -151,23 +189,81 @@
      * @returns {void}
      */
     destroy() {
-      clearTimeout(this._autohideTimer);
+      this._cancelAutohide();
       this.bar.stop(true).remove();
     }
 
     _createElement() {
-      const { html, padding, backgroundColor, opacity, cssClass, position } =
+      const { padding, backgroundColor, opacity, cssClass, position } =
         this.settings;
 
       return $('<div></div>')
-        .attr({ id: `__peek_a_bar_${++instanceCount}`, role: 'status' })
+        .attr('id', `__peek_a_bar_${++instanceCount}`)
         .addClass('peek-a-bar')
         .addClass(cssClass)
         .css({ padding, backgroundColor, opacity })
         .css(position === 'bottom' ? 'bottom' : 'top', 0)
-        .html(html)
         .hide()
         .appendTo(document.body || document.documentElement);
+    }
+
+    _getDuration() {
+      const { animation, respectReducedMotion } = this.settings;
+
+      if (
+        respectReducedMotion &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        return 0;
+      }
+
+      return toDuration(animation.duration);
+    }
+
+    _setMessage({ html, text }) {
+      if (text !== undefined && text !== null) {
+        this._content.text(text);
+      } else if (html) {
+        this._content.html(html);
+      }
+    }
+
+    _addCloseButton() {
+      this._content = $('<div class="peek-a-bar-content"></div>');
+
+      // The stylesheet draws the icon, which keeps it out of bar.text().
+      const button = $('<button type="button" class="peek-a-bar-close">')
+        .attr('aria-label', this.settings.closeButtonLabel)
+        .on('click.peekABar', () => this.hide());
+
+      this.bar.append(this._content, button);
+    }
+
+    _enablePauseOnHover() {
+      const update = (state) => {
+        Object.assign(this, state);
+        this._restartAutohide();
+      };
+
+      this.bar
+        .on('mouseenter.peekABar', () => update({ _hovered: true }))
+        .on('mouseleave.peekABar', () => update({ _hovered: false }))
+        .on('focusin.peekABar', () => update({ _focused: true }))
+        .on('focusout.peekABar', () => update({ _focused: false }));
+    }
+
+    /** Starts the countdown from the top, unless something is holding it off. */
+    _restartAutohide() {
+      clearTimeout(this._autohideTimer);
+
+      if (this._autohidePending && !this._hovered && !this._focused) {
+        this._autohideTimer = setTimeout(this.hide, this.settings.delay);
+      }
+    }
+
+    _cancelAutohide() {
+      this._autohidePending = false;
+      clearTimeout(this._autohideTimer);
     }
 
     _enableCloseOnClick() {

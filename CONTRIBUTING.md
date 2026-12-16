@@ -35,8 +35,10 @@ formats and the supported jQuery versions.
 
 1. Branch off `master`. Never push to it directly, because every push can
    release.
-2. Add tests, and update `README.md` if options or behaviour change.
-3. Write commit messages as
+2. Keep the default behaviour as it is, unless you are fixing a bug. New features
+   are options that are off by default.
+3. Add tests, and update `README.md` if options or behaviour change.
+4. Write commit messages as
    [Conventional Commits](https://www.conventionalcommits.org/). They decide the
    next version:
 

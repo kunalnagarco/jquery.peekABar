@@ -42,6 +42,30 @@ $(function () {
   });
 
   /**
+   * Close Button
+   */
+  var closeButtonBar = new $.peekABar({ closeButton: true });
+  $('.btn-closebutton-show').click(function () {
+    $('.peek-a-bar').hide();
+    closeButtonBar.show();
+  });
+  $('.btn-closebutton-hide').click(function () {
+    closeButtonBar.hide();
+  });
+
+  /**
+   * Plain Text
+   */
+  var textBar = new $.peekABar();
+  $('.btn-text-show').click(function () {
+    $('.peek-a-bar').hide();
+    textBar.show({ text: '<b>Not bold</b>' });
+  });
+  $('.btn-text-hide').click(function () {
+    textBar.hide();
+  });
+
+  /**
    * Change Bar Padding
    */
   var paddingBar = new $.peekABar({
