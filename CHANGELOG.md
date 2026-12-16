@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.2.1](https://github.com/kunalnagarco/jquery.peekABar/compare/v5.2.0...v5.2.1) (2026-12-16)
+
+### Bug Fixes
+
+* let the bar grow after an interrupted slide animation ([#197](https://github.com/kunalnagarco/jquery.peekABar/issues/197)) ([4a4769f](https://github.com/kunalnagarco/jquery.peekABar/commit/4a4769f34d898178ed2b28a9117ba44bcdc3e7f8))
+
 ## [5.2.0](https://github.com/kunalnagarco/jquery.peekABar/compare/v5.1.0...v5.2.0) (2026-12-16)
 
 ### Features
