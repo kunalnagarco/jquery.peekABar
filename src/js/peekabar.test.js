@@ -288,7 +288,12 @@ describe('autohide', () => {
 });
 
 describe('pauseOnHover', () => {
-  const options = { autohide: true, delay: DELAY, animation: slide };
+  const options = {
+    autohide: true,
+    pauseOnHover: true,
+    delay: DELAY,
+    animation: slide,
+  };
   const shownBar = (extra) => {
     const bar = new $.peekABar({ ...options, ...extra });
     bar.show();
@@ -352,8 +357,8 @@ describe('pauseOnHover', () => {
     expect(isVisible(bar)).toBe(false);
   });
 
-  it('can be turned off', () => {
-    const bar = shownBar({ pauseOnHover: false });
+  it('is off by default', () => {
+    const bar = shownBar({ pauseOnHover: $.peekABar.defaults.pauseOnHover });
 
     bar.bar.trigger('mouseenter');
     vi.advanceTimersByTime(DELAY);
@@ -425,7 +430,7 @@ describe('closeButton', () => {
   });
 });
 
-describe('reduced motion', () => {
+describe('respectReducedMotion', () => {
   afterEach(() => {
     delete window.matchMedia;
   });
@@ -437,7 +442,12 @@ describe('reduced motion', () => {
     window.matchMedia = vi.fn(() => ({ matches: true }));
     const onShow = vi.fn();
     const onHide = vi.fn();
-    const bar = new $.peekABar({ animation, onShow, onHide });
+    const bar = new $.peekABar({
+      respectReducedMotion: true,
+      animation,
+      onShow,
+      onHide,
+    });
 
     bar.show();
     expect(isVisible(bar)).toBe(true);
@@ -452,6 +462,19 @@ describe('reduced motion', () => {
     window.matchMedia = vi.fn(() => ({ matches: false }));
     const onShow = vi.fn();
 
+    new $.peekABar({
+      respectReducedMotion: true,
+      animation: slide,
+      onShow,
+    }).show();
+
+    expect(onShow).not.toHaveBeenCalled();
+  });
+
+  it('is off by default', () => {
+    window.matchMedia = vi.fn(() => ({ matches: true }));
+    const onShow = vi.fn();
+
     new $.peekABar({ animation: slide, onShow }).show();
 
     expect(onShow).not.toHaveBeenCalled();
@@ -461,6 +484,7 @@ describe('reduced motion', () => {
     window.matchMedia = vi.fn(() => ({ matches: true }));
     const onHide = vi.fn();
     const bar = new $.peekABar({
+      respectReducedMotion: true,
       autohide: true,
       onShow() {
         this.destroy();

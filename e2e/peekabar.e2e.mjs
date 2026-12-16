@@ -159,6 +159,7 @@ test.describe('in the page', () => {
     await page.evaluate(() =>
       $.peekABar({
         autohide: true,
+        pauseOnHover: true,
         delay: 400,
         animation: { duration: 50 },
       }).show(),
@@ -177,7 +178,10 @@ test.describe('in the page', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
 
     const visible = await page.evaluate(() => {
-      const bar = $.peekABar({ animation: { duration: 5000 } });
+      const bar = $.peekABar({
+        respectReducedMotion: true,
+        animation: { duration: 5000 },
+      });
       const states = [];
       bar.show();
       states.push(bar.bar.is(':visible'));

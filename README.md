@@ -67,23 +67,24 @@ bar. `new $.peekABar()` does the same thing.
 
 All options are optional.
 
-| Option               | Type               | Default                | Description                                                                                                                                                            |
-| -------------------- | ------------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `html`               | `string`           | `'Your Message Here'`  | Content of the bar, inserted as [raw HTML](#security).                                                                                                                 |
-| `text`               | `string`           | `null`                 | Content of the bar as plain text, safe for user input. Used instead of `html` when set.                                                                                |
-| `autohide`           | `boolean`          | `false`                | Hide the bar automatically after `delay`.                                                                                                                              |
-| `delay`              | `number`           | `3000`                 | Milliseconds from calling `show()` to the automatic hide, including the time the show animation takes.                                                                 |
-| `pauseOnHover`       | `boolean`          | `true`                 | Hold off `autohide` while the pointer or keyboard focus is in the bar. The full `delay` starts again afterwards.                                                       |
-| `padding`            | `string`           | `'1em'`                | Any CSS `padding` value.                                                                                                                                               |
-| `backgroundColor`    | `string`           | `'rgb(195, 195, 195)'` | Any CSS `background-color` value.                                                                                                                                      |
-| `animation.type`     | `string`           | `'slide'`              | `'slide'` or `'fade'`.                                                                                                                                                 |
-| `animation.duration` | `number \| string` | `'slow'`               | Milliseconds, or a [jQuery speed](https://api.jquery.com/animate/#duration): `'slow'` (600 ms) or `'fast'` (200 ms).                                                   |
-| `cssClass`           | `string`           | `null`                 | Extra class name, or several separated by spaces. `padding`, `backgroundColor` and `opacity` are inline styles, so overriding them from your class needs `!important`. |
-| `opacity`            | `number \| string` | `'1'`                  | Opacity of the visible bar, from 0 to 1.                                                                                                                               |
-| `position`           | `string`           | `'top'`                | `'top'` or `'bottom'` of the screen.                                                                                                                                   |
-| `closeOnClick`       | `boolean`          | `false`                | Hide the bar when it is clicked, or with the [keyboard](#accessibility).                                                                                               |
-| `closeButton`        | `boolean`          | `false`                | Add a close button.                                                                                                                                                    |
-| `closeButtonLabel`   | `string`           | `'Close'`              | Name of the close button for screen readers. Translate it if your page is not in English.                                                                              |
+| Option                 | Type               | Default                | Description                                                                                                                                                                                       |
+| ---------------------- | ------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `html`                 | `string`           | `'Your Message Here'`  | Content of the bar, inserted as [raw HTML](#security).                                                                                                                                            |
+| `text`                 | `string`           | `null`                 | Content of the bar as plain text, safe for user input. Used instead of `html` when set.                                                                                                           |
+| `autohide`             | `boolean`          | `false`                | Hide the bar automatically after `delay`.                                                                                                                                                         |
+| `delay`                | `number`           | `3000`                 | Milliseconds from calling `show()` to the automatic hide, including the time the show animation takes.                                                                                            |
+| `pauseOnHover`         | `boolean`          | `false`                | Hold off `autohide` while the pointer or keyboard focus is in the bar. The full `delay` starts again afterwards.                                                                                  |
+| `padding`              | `string`           | `'1em'`                | Any CSS `padding` value.                                                                                                                                                                          |
+| `backgroundColor`      | `string`           | `'rgb(195, 195, 195)'` | Any CSS `background-color` value.                                                                                                                                                                 |
+| `animation.type`       | `string`           | `'slide'`              | `'slide'` or `'fade'`.                                                                                                                                                                            |
+| `animation.duration`   | `number \| string` | `'slow'`               | Milliseconds, or a [jQuery speed](https://api.jquery.com/animate/#duration): `'slow'` (600 ms) or `'fast'` (200 ms).                                                                              |
+| `cssClass`             | `string`           | `null`                 | Extra class name, or several separated by spaces. `padding`, `backgroundColor` and `opacity` are inline styles, so overriding them from your class needs `!important`.                            |
+| `opacity`              | `number \| string` | `'1'`                  | Opacity of the visible bar, from 0 to 1.                                                                                                                                                          |
+| `position`             | `string`           | `'top'`                | `'top'` or `'bottom'` of the screen.                                                                                                                                                              |
+| `closeOnClick`         | `boolean`          | `false`                | Hide the bar when it is clicked, or with the [keyboard](#accessibility).                                                                                                                          |
+| `closeButton`          | `boolean`          | `false`                | Add a close button.                                                                                                                                                                               |
+| `closeButtonLabel`     | `string`           | `'Close'`              | Name of the close button for screen readers. Translate it if your page is not in English.                                                                                                         |
+| `respectReducedMotion` | `boolean`          | `false`                | Skip the animation for people whose system asks for [reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion). `onShow` and `onHide` then run immediately. |
 
 ## Callbacks
 
@@ -145,10 +146,8 @@ $.peekABar.defaults.animation.type = 'fade';
 - With `closeOnClick`, the bar can be focused with <kbd>Tab</kbd> and closed with
   <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>Escape</kbd>.
 - Avoid `autohide` for long or important messages: some people need more time to
-  read them.
-- For people who
-  [prefer reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion),
-  the bar appears and disappears without animation.
+  read them. If you do use it, turn on `pauseOnHover`.
+- Turn on `respectReducedMotion`, since animation can make some people unwell.
 - If you change `backgroundColor`, check that the text still has enough contrast.
 
 ## Security

@@ -40,8 +40,7 @@
    * @property {string} [padding] Any CSS `padding` value.
    * @property {string} [backgroundColor] Any CSS `background-color` value.
    * @property {{type?: 'slide'|'fade', duration?: number|string}} [animation]
-   *   Duration is in milliseconds, or a jQuery speed such as `'slow'`. Skipped
-   *   for people who prefer reduced motion.
+   *   Duration is in milliseconds, or a jQuery speed such as `'slow'`.
    * @property {string|null} [cssClass] Extra class name(s) for the bar.
    * @property {number|string} [opacity] Opacity of the visible bar, 0 to 1.
    * @property {'top'|'bottom'} [position] Edge of the viewport to attach to.
@@ -50,6 +49,8 @@
    * @property {boolean} [closeButton] Add a close button. Since 5.2.0.
    * @property {string} [closeButtonLabel] Name of the close button for screen
    *   readers. Since 5.2.0.
+   * @property {boolean} [respectReducedMotion] Skip the animation for people who
+   *   prefer reduced motion. Since 5.2.0.
    * @property {(this: PeekABar, args?: {html?: string, text?: string}) => void} [onShow]
    *   Called when the show animation completes, with the `show()` argument.
    * @property {(this: PeekABar) => void} [onHide] Called when the hide
@@ -62,7 +63,7 @@
     text: null,
     delay: 3000,
     autohide: false,
-    pauseOnHover: true,
+    pauseOnHover: false,
     padding: '1em',
     backgroundColor: 'rgb(195, 195, 195)',
     animation: {
@@ -75,6 +76,7 @@
     closeOnClick: false,
     closeButton: false,
     closeButtonLabel: 'Close',
+    respectReducedMotion: false,
     onShow() {},
     onHide() {},
   };
@@ -125,7 +127,7 @@
      */
     show(args) {
       const { animation, opacity, autohide, onShow } = this.settings;
-      const duration = toDuration(animation.duration);
+      const duration = this._getDuration();
       const done = () => onShow.call(this, args);
       const isHidden = this.bar.css('display') === 'none';
 
@@ -164,7 +166,7 @@
      */
     hide() {
       const { animation, onHide } = this.settings;
-      const duration = toDuration(animation.duration);
+      const duration = this._getDuration();
       const done = () => onHide.call(this);
 
       this._cancelAutohide();
@@ -203,6 +205,19 @@
         .css(position === 'bottom' ? 'bottom' : 'top', 0)
         .hide()
         .appendTo(document.body || document.documentElement);
+    }
+
+    _getDuration() {
+      const { animation, respectReducedMotion } = this.settings;
+
+      if (
+        respectReducedMotion &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        return 0;
+      }
+
+      return toDuration(animation.duration);
     }
 
     _setMessage({ html, text }) {
@@ -269,23 +284,13 @@
   }
 
   /**
-   * Skips the animation for people who prefer reduced motion.
-   *
    * jQuery silently replaces a string such as '2000' with its default speed, so
-   * this also turns numeric strings into numbers. Names like 'slow' are kept.
+   * turn numeric strings into numbers and leave names like 'slow' alone.
    *
    * @param {number|string} duration
    * @returns {number|string}
    */
   function toDuration(duration) {
-    // Missing in simulated browsers such as jsdom.
-    if (
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return 0;
-    }
-
     const ms = Number(duration);
     return Number.isNaN(ms) ? duration : ms;
   }
