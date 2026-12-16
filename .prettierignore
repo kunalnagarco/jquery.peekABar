@@ -1,0 +1,9 @@
+.claude
+.yarn
+CHANGELOG.md
+coverage
+dist
+playwright-report
+test-results
+yarn.lock
+.yarnrc.yml

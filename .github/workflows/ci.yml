@@ -1,3 +1,8 @@
+# Build and test workflow.
+#
+# Triggers: every branch push, pull requests from forks (their pushes do not
+# run here), and calls from cd.yml, which must pass before a release.
+# Secrets: none.
 name: Build
 
 on:
@@ -6,36 +11,33 @@ on:
       - '**'
     tags-ignore:
       - '*.*'
+  pull_request:
+  workflow_call:
 
 jobs:
   build:
+    # Pull requests from this repository are already covered by the push event.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: '.nvmrc'
-      # Corepack resolves the Yarn version pinned in package.json's
-      # "packageManager" field. Enable it after setup-node so the yarn
-      # shim binds to the active Node.
-      - name: Enable Corepack
-        run: corepack enable
-      - name: Get node version
-        id: node
-        run: echo "::set-output name=version::$(node -v)"
-      - name: Get node_modules cache
-        uses: actions/cache@v5
-        id: node_modules
-        with:
-          path: |
-            **/node_modules
-          key: ${{ runner.os }}-node_modules-${{ hashFiles('**/yarn.lock') }}-${{ steps.node.outputs.version }}
-      - name: Install dependencies
-        run: yarn install --immutable
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: ./.github/actions/setup
+      - name: Lint
+        run: yarn lint
+      - name: Unit tests
+        run: yarn test
       - name: Create build
         run: yarn build
-      # Token-free packaging check. npm auth is no longer verified here:
-      # publishing uses OIDC trusted publishing in the release workflow,
-      # so there is no long-lived NPM_TOKEN to check.
+      - name: Install Chromium
+        run: yarn playwright install --with-deps --only-shell chromium
+      - name: Browser tests
+        run: yarn test:e2e
+      # Token-free packaging check. npm auth is not verified here: publishing
+      # uses OIDC trusted publishing in the release workflow, so there is no
+      # long-lived NPM_TOKEN to check.
       - name: Release pre-check
-        run: npm pack
+        run: npm pack --dry-run

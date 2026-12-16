@@ -7,33 +7,57 @@
     "dist"
   ],
   "scripts": {
-    "prebuild": "rm -rf dist",
-    "build": "npm run build:js && npm run build:css",
-    "build:js": "esbuild src/js/peekabar.js --platform=browser --outfile=dist/js/jquery.peekabar.js && esbuild src/js/peekabar.js --platform=browser --minify --sourcemap --outfile=dist/js/jquery.peekabar.min.js",
+    "clean": "rm -rf dist",
+    "build": "yarn clean && yarn build:js && yarn build:css",
+    "build:js": "esbuild src/js/peekabar.js --platform=browser --target=es2015 --outfile=dist/js/jquery.peekabar.js && esbuild src/js/peekabar.js --platform=browser --target=es2015 --minify --sourcemap --outfile=dist/js/jquery.peekabar.min.js",
     "build:css": "sass src/scss/peekabar.scss dist/css/jquery.peekabar.css && sass src/scss/peekabar.scss dist/css/jquery.peekabar.min.css --style=compressed --source-map",
-    "watch:js": "esbuild src/js/peekabar.js --platform=browser --minify --sourcemap --outfile=dist/js/jquery.peekabar.min.js --watch",
+    "watch:js": "esbuild src/js/peekabar.js --platform=browser --target=es2015 --minify --sourcemap --outfile=dist/js/jquery.peekabar.min.js --watch",
     "watch:css": "sass --watch src/scss/peekabar.scss dist/css/jquery.peekabar.min.css --style=compressed --source-map",
+    "lint": "eslint . && prettier --check .",
+    "format": "eslint --fix . && prettier --write .",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "release": "semantic-release"
   },
-  "author": "Kunal Nagar <knlnagar@gmail.com>",
+  "author": "Kunal Nagar <2741371+kunalnagar@users.noreply.github.com>",
   "license": "MIT",
+  "peerDependencies": {
+    "jquery": ">=1.12.0 <5"
+  },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
     "@semantic-release/changelog": "6.0.3",
     "@semantic-release/commit-analyzer": "13.0.1",
     "@semantic-release/git": "10.0.1",
     "@semantic-release/github": "12.0.10",
     "@semantic-release/npm": "13.2.0",
     "@semantic-release/release-notes-generator": "14.1.1",
+    "@vitest/coverage-v8": "5.1.2",
     "conventional-changelog-conventionalcommits": "9.3.1",
-    "esbuild": "0.25.2",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "jquery": "4.1.0",
+    "jquery-1": "npm:jquery@1.12.4",
+    "jquery-2": "npm:jquery@2.2.4",
+    "jquery-3": "npm:jquery@3.7.1",
+    "jsdom": "29.1.1",
     "prettier": "3.8.1",
     "sass": "1.85.1",
-    "semantic-release": "25.0.9"
+    "semantic-release": "25.0.9",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
   },
   "keywords": [
     "jquery-plugin",
     "ecosystem:jquery"
   ],
+  "homepage": "https://kunalnagarco.github.io/jquery.peekABar/",
+  "bugs": {
+    "url": "https://github.com/kunalnagarco/jquery.peekABar/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git://github.com/kunalnagarco/jquery.peekABar.git"

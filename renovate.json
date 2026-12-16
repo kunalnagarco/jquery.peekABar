@@ -1,5 +1,11 @@
 {
-  "extends": [
-    "github>kunalnagarco/renovate-configs"
+  "extends": ["github>kunalnagarco/renovate-configs"],
+  "packageRules": [
+    {
+      "description": "Old jQuery majors, kept to test the supported range",
+      "matchDepNames": ["jquery-1", "jquery-2", "jquery-3"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
   ]
 }
