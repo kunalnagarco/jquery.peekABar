@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.1.0](https://github.com/kunalnagarco/jquery.peekABar/compare/v5.0.3...v5.1.0) (2026-12-16)
+
+### Features
+
+* fix plugin bugs, add module support, tests and docs ([#192](https://github.com/kunalnagarco/jquery.peekABar/issues/192)) ([f5b6800](https://github.com/kunalnagarco/jquery.peekABar/commit/f5b6800c2bc6fb46665e86dc1cea459ac6fc46d8))
+
 ## [5.0.3](https://github.com/kunalnagarco/jquery.peekABar/compare/v5.0.2...v5.0.3) (2026-11-01)
 
 ### Chores
