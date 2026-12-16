@@ -12,9 +12,6 @@ test.beforeEach(async ({ page }) => {
   await page.route(`${plugin}**/*.js`, (route) =>
     route.fulfill({ path: 'dist/js/jquery.peekabar.min.js' }),
   );
-  await page.route('**/*google-analytics.com/**', (route) =>
-    route.fulfill({ contentType: 'text/javascript', body: '' }),
-  );
   await page.route('http://docs.test/**', (route) => {
     const { pathname } = new URL(route.request().url());
     return route.fulfill({

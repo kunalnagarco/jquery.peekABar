@@ -51,6 +51,16 @@ Use `chore(deps):` for development dependencies, which never reach users. Use
 `fix(deps):` when an update changes what users get, such as a security fix in a
 runtime dependency, or in esbuild or Sass if it affects the built files.
 
+## Dependencies
+
+Dependencies run in the job that publishes to npm, so `.yarnrc.yml` is strict:
+
+- **Versions must be at least 7 days old.** Yarn calls newer ones "quarantined".
+  Renovate waits too. For an urgent security fix, add the package to
+  `npmPreapprovedPackages` in `.yarnrc.yml`, and remove it again later.
+- **Install scripts are disabled.** If a new package really needs one, allow only
+  that package through `dependenciesMeta` in `package.json`.
+
 ## CI
 
 `.github/workflows/ci.yml` lints, tests and builds every pushed branch and every
