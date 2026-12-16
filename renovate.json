@@ -1,5 +1,6 @@
 {
   "extends": ["github>kunalnagarco/renovate-configs"],
+  "minimumReleaseAge": "7 days",
   "packageRules": [
     {
       "description": "Old jQuery majors, kept to test the supported range",
