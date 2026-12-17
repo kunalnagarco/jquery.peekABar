@@ -450,6 +450,64 @@ bar.show();
         </div>
         <hr />
 
+        <!--Push the Page-->
+        <div class="row">
+          <div class="col-lg-8">
+            <h4>Push the Page</h4>
+            <p>
+              Move the page out of the way instead of covering it. The demo
+              scrolls to the top, so you can see it happen.
+            </p>
+            <br />
+            <button class="btn btn-success btn-pushcontent-show">
+              Show Bar (Push the Page)
+            </button>
+            <button class="btn btn-danger btn-pushcontent-hide">
+              Hide Bar
+            </button>
+          </div>
+          <div class="col-lg-4">
+            <h4>Code</h4>
+            <pre>
+<code class="language-javascript">
+var bar = new $.peekABar({
+    pushContent: true
+});
+bar.show();
+</code>
+</pre>
+          </div>
+        </div>
+        <hr />
+
+        <!--Stacked Bars-->
+        <div class="row">
+          <div class="col-lg-8">
+            <h4>Stacked Bars</h4>
+            <p>
+              Show several bars at once without covering each other. Close the
+              first one and the other moves up.
+            </p>
+            <br />
+            <button class="btn btn-success btn-stack-show">
+              Show Bar (Stacked Bars)
+            </button>
+            <button class="btn btn-danger btn-stack-hide">Hide Bar</button>
+          </div>
+          <div class="col-lg-4">
+            <h4>Code</h4>
+            <pre>
+<code class="language-javascript">
+var first = new $.peekABar({ stack: true });
+var second = new $.peekABar({ stack: true });
+first.show();
+second.show();
+</code>
+</pre>
+          </div>
+        </div>
+        <hr />
+
         <!--Bar on Show/Hide-->
         <div class="row">
           <div class="col-lg-8">

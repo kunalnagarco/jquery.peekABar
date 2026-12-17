@@ -153,6 +153,43 @@ $(function () {
   });
 
   /**
+   * Push the Page
+   */
+  var pushContentBar = new $.peekABar({ pushContent: true });
+  $('.btn-pushcontent-show').click(function () {
+    $('.peek-a-bar').hide();
+    window.scrollTo(0, 0);
+    pushContentBar.show();
+  });
+  $('.btn-pushcontent-hide').click(function () {
+    pushContentBar.hide();
+  });
+
+  /**
+   * Stacked Bars
+   */
+  var stackBars = ['#9fd3a8', '#f3d27a'].map(function (color, index) {
+    return new $.peekABar({
+      stack: true,
+      closeButton: true,
+      returnFocus: true,
+      backgroundColor: color,
+      text: 'Bar ' + (index + 1),
+    });
+  });
+  $('.btn-stack-show').click(function () {
+    $('.peek-a-bar').hide();
+    stackBars.forEach(function (bar) {
+      bar.show();
+    });
+  });
+  $('.btn-stack-hide').click(function () {
+    stackBars.forEach(function (bar) {
+      bar.hide();
+    });
+  });
+
+  /**
    * onShow/onHide
    */
   var onshowhideBar = new $.peekABar({

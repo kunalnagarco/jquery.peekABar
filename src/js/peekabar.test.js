@@ -584,6 +584,266 @@ describe('closeOnClick', () => {
   });
 });
 
+describe('pushContent and stack', () => {
+  const HEIGHT = 40;
+  const root = document.documentElement;
+  const instant = { animation: { duration: 0 } };
+  let resize;
+
+  // jsdom has no layout, so every visible bar is 40px high. The real thing is
+  // covered in e2e/.
+  beforeEach(() => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback) {
+          resize = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+      function () {
+        return { height: $(this).css('display') === 'none' ? 0 : HEIGHT };
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    root.removeAttribute('style');
+  });
+
+  const open = (options) => {
+    const bar = new $.peekABar({ ...instant, ...options });
+    bar.show();
+    vi.advanceTimersByTime(20);
+    return bar;
+  };
+  const close = (bar) => {
+    bar.hide();
+    vi.advanceTimersByTime(20);
+  };
+  const variable = (edge) =>
+    root.style.getPropertyValue(`--peek-a-bar-${edge}`);
+
+  it.each(['top', 'bottom'])('pushes the page from the %s', (position) => {
+    const bar = open({ pushContent: true, position });
+    expect(root.style.getPropertyValue(`padding-${position}`)).toBe('40px');
+    expect(variable(position)).toBe('40px');
+
+    close(bar);
+    expect(root.style).toHaveLength(0);
+  });
+
+  it('adds to the padding the page already has, and puts it back', () => {
+    root.style.paddingTop = '10px';
+
+    const bar = open({ pushContent: true });
+    expect(root.style.paddingTop).toBe('50px');
+    expect(variable('top')).toBe('40px');
+
+    close(bar);
+    expect(root.style.paddingTop).toBe('10px');
+  });
+
+  it('has made room by the time onShow and onHide run', () => {
+    const sizes = [];
+    const record = () => sizes.push(variable('top'));
+
+    close(open({ pushContent: true, onShow: record, onHide: record }));
+
+    expect(sizes).toEqual(['40px', '']);
+  });
+
+  it('puts the page back when the bar is destroyed or hidden by the page', () => {
+    open({ pushContent: true }).destroy();
+    expect(root.style).toHaveLength(0);
+
+    const bar = open({ pushContent: true });
+    bar.bar.hide();
+    resize();
+    expect(root.style).toHaveLength(0);
+    bar.destroy();
+  });
+
+  it('stacks bars per edge in the order they were shown', () => {
+    const first = open({ stack: true });
+    const second = open({ stack: true });
+    const other = open({ stack: true, position: 'bottom' });
+    expect(first.bar[0].style.top).toBe('0px');
+    expect(second.bar[0].style.top).toBe('40px');
+    expect(other.bar[0].style.bottom).toBe('0px');
+
+    close(first);
+    expect(second.bar[0].style.top).toBe('0px');
+
+    first.show();
+    vi.advanceTimersByTime(20);
+    expect(first.bar[0].style.top).toBe('40px');
+    [first, second, other].forEach((bar) => bar.destroy());
+  });
+
+  it('ignores bars the page has hidden, and lines them up again later', () => {
+    const first = open({ stack: true });
+    const second = open({ stack: true, pushContent: true });
+
+    second.bar.hide();
+    resize();
+    expect(root.style).toHaveLength(0);
+
+    first.bar.hide();
+    [second, first].forEach((bar) => bar.show());
+    vi.advanceTimersByTime(20);
+    expect(second.bar[0].style.top).toBe('0px');
+    expect(first.bar[0].style.top).toBe('40px');
+    expect(variable('top')).toBe('40px');
+    [first, second].forEach((bar) => bar.destroy());
+    expect(root.style).toHaveLength(0);
+  });
+
+  it('pushes the page past the whole stack', () => {
+    const bars = [
+      open({ stack: true }),
+      open({ stack: true, pushContent: true }),
+      open({ pushContent: true }),
+    ];
+
+    expect(variable('top')).toBe('80px');
+    expect(bars[2].bar[0].style.top).toBe('0px');
+    bars.forEach((bar) => bar.destroy());
+  });
+
+  it('is off by default', () => {
+    const bars = [open(), open()];
+
+    expect(root.style).toHaveLength(0);
+    expect(bars[1].bar[0].style.top).toBe('0px');
+  });
+});
+
+describe('returnFocus', () => {
+  const options = { closeButton: true, animation: slide };
+  let opener, field;
+
+  beforeEach(() => {
+    [opener, field] = $('<button>Open</button><input>')
+      .appendTo(document.body)
+      .get();
+  });
+
+  afterEach(() => {
+    $([opener, field]).remove();
+  });
+
+  const closeWithButton = (bar) => {
+    const [button] = bar.bar.find('button');
+    button.focus();
+    button.click();
+  };
+
+  it('goes back to the element that had focus before the bar', () => {
+    const bar = new $.peekABar({ ...options, returnFocus: true });
+    opener.focus();
+    bar.show();
+    field.focus();
+
+    closeWithButton(bar);
+
+    expect(document.activeElement).toBe(field);
+  });
+
+  it('falls back to what had focus when the bar was shown', () => {
+    const bar = new $.peekABar({ ...options, returnFocus: true });
+    opener.focus();
+    bar.show();
+    opener.blur(); // the browser reports no previous element
+
+    closeWithButton(bar);
+
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('also works when the bar is destroyed', () => {
+    const bar = new $.peekABar({ ...options, returnFocus: true });
+    opener.focus();
+    bar.show();
+    bar.bar.find('button')[0].focus();
+
+    bar.destroy();
+
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('leaves focus alone when it is not in the bar', () => {
+    const bar = new $.peekABar({ ...options, returnFocus: true });
+    opener.focus();
+    bar.show();
+    field.focus();
+
+    bar.hide();
+
+    expect(document.activeElement).toBe(field);
+  });
+
+  it('is off by default', () => {
+    const bar = new $.peekABar(options);
+    opener.focus();
+    bar.show();
+
+    closeWithButton(bar);
+
+    expect(document.activeElement).not.toBe(opener);
+  });
+});
+
+describe('toggle() and isVisible()', () => {
+  it('opens and closes the bar, also halfway through an animation', () => {
+    const bar = new $.peekABar({ animation: slide });
+    expect(bar.isVisible()).toBe(false);
+
+    bar.toggle({ text: 'Hi' });
+    expect(bar.isVisible()).toBe(true);
+    expect(bar.bar.text()).toBe('Hi');
+
+    vi.advanceTimersByTime(DURATION / 2);
+    bar.toggle();
+    expect(bar.isVisible()).toBe(false);
+
+    vi.advanceTimersByTime(DURATION / 4);
+    bar.toggle();
+    finishAnimation();
+    expect(bar.isVisible()).toBe(true);
+    expect(isVisible(bar)).toBe(true);
+  });
+
+  it('notices when the page hid or removed the bar', () => {
+    const bar = new $.peekABar({ animation: slide });
+    bar.show();
+    finishAnimation();
+
+    bar.bar.hide();
+    expect(bar.isVisible()).toBe(false);
+
+    bar.toggle();
+    expect(bar.isVisible()).toBe(true);
+    bar.destroy();
+    expect(bar.isVisible()).toBe(false);
+  });
+
+  it('can be used as an event handler', () => {
+    const bar = new $.peekABar({ animation: slide });
+    const button = $('<button>').on('click', bar.toggle);
+
+    button.trigger('click');
+    expect(bar.isVisible()).toBe(true);
+    button.trigger('click');
+    expect(bar.isVisible()).toBe(false);
+  });
+});
+
 describe('destroy()', () => {
   it('removes the bar and cancels the animation and autohide timer', () => {
     const onShow = vi.fn();
@@ -624,4 +884,10 @@ it('exposes methods that can be passed directly as event handlers', () => {
 
 it('announces the message politely to screen readers', () => {
   expect(new $.peekABar().bar.attr('role')).toBe('status');
+});
+
+it('announces urgent messages with role: alert', () => {
+  const { bar } = new $.peekABar({ role: 'alert', closeButton: true });
+
+  expect(bar.find('[role=alert]').text()).toBe('Your Message Here');
 });

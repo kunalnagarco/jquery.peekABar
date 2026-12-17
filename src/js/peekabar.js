@@ -25,6 +25,12 @@
 
   let instanceCount = 0;
 
+  /** Open bars that use `stack` or `pushContent`, in the order they were shown. */
+  const openBars = [];
+
+  /** The page's own padding, for each edge it is currently pushed from. */
+  const pagePadding = {};
+
   /**
    * Every option is documented in src/types/index.d.ts, which is published too.
    *
@@ -51,6 +57,10 @@
     closeButton: false,
     closeButtonLabel: 'Close',
     respectReducedMotion: false,
+    pushContent: false,
+    stack: false,
+    role: 'status',
+    returnFocus: false,
     onShow() {},
     onHide() {},
   };
@@ -65,10 +75,15 @@
       this._hovered = false;
       this._focused = false;
       this._interrupted = false;
+      this._open = false;
+      this._resizeObserver = null;
+      this._previousFocus = null;
 
       // Bound so they can be passed around, e.g. $('button').on('click', bar.show)
       this.show = this.show.bind(this);
       this.hide = this.hide.bind(this);
+      this.toggle = this.toggle.bind(this);
+      this.isVisible = this.isVisible.bind(this);
       this.destroy = this.destroy.bind(this);
 
       /** The bar's element, as a jQuery object. */
@@ -86,8 +101,15 @@
       if (this.settings.autohide && this.settings.pauseOnHover) {
         this._enablePauseOnHover();
       }
+      if (this.settings.stack || this.settings.pushContent) {
+        // Follows the slide animation, new messages and text wrapping.
+        this._resizeObserver = new ResizeObserver(updateLayout);
+      }
+      if (this.settings.returnFocus) {
+        this._rememberFocus();
+      }
 
-      this._content.attr('role', 'status');
+      this._content.attr('role', this.settings.role);
       this._setMessage(this.settings);
     }
 
@@ -105,6 +127,7 @@
       const duration = this._getDuration();
       const done = () => {
         this._releaseHeight();
+        updateLayout();
         onShow.call(this, args);
       };
       const isHidden = this.bar.css('display') === 'none';
@@ -119,7 +142,10 @@
         // Browsers may not report the pointer or focus leaving a hidden bar.
         this._hovered = false;
         this._focused = false;
+        this._previousFocus = document.activeElement;
+        this._joinLayout();
       }
+      this._open = true;
 
       // Before animating: without a duration, onShow runs right away and may
       // already hide or destroy the bar.
@@ -134,6 +160,7 @@
       } else {
         this.bar.slideDown(duration, done);
       }
+      updateLayout();
     }
 
     /**
@@ -147,10 +174,13 @@
       const duration = this._getDuration();
       const done = () => {
         this._releaseHeight();
+        this._leaveLayout();
         onHide.call(this);
       };
 
+      this._open = false;
       this._cancelAutohide();
+      this._restoreFocus();
       this._stopAnimation();
 
       if (animation.type === 'fade') {
@@ -164,14 +194,47 @@
     }
 
     /**
+     * Hides the bar if it is open, and shows it otherwise.
+     *
+     * @param {{html?: string, text?: string}} [args] Passed on to `show()`.
+     * @returns {void}
+     * @since 5.4.0
+     * @example
+     * $('#details').on('click', bar.toggle);
+     */
+    toggle(args) {
+      if (this.isVisible()) {
+        this.hide();
+      } else {
+        this.show(args);
+      }
+    }
+
+    /**
+     * Whether the bar is open or opening. A bar that is closing does not count.
+     *
+     * @returns {boolean}
+     * @since 5.4.0
+     * @example
+     * if (!bar.isVisible()) bar.show();
+     */
+    isVisible() {
+      // The page may also have hidden the element itself.
+      return this._open && this.bar.css('display') !== 'none';
+    }
+
+    /**
      * Removes the bar from the page, along with its event handlers, running
      * animation and autohide timer. No callbacks are called.
      *
      * @returns {void}
      */
     destroy() {
+      this._open = false;
       this._cancelAutohide();
+      this._restoreFocus();
       this.bar.stop(true).remove();
+      this._leaveLayout();
     }
 
     _createElement() {
@@ -183,7 +246,7 @@
         .addClass('peek-a-bar')
         .addClass(cssClass)
         .css({ padding, backgroundColor, opacity })
-        .css(position === 'bottom' ? 'bottom' : 'top', 0)
+        .css(getEdge(position), 0)
         .hide()
         .appendTo(document.body || document.documentElement);
     }
@@ -201,6 +264,49 @@
       if (this._interrupted) {
         this.bar.css('height', '');
         this._interrupted = false;
+      }
+    }
+
+    _joinLayout() {
+      if (this._resizeObserver) {
+        this._leaveLayout();
+        openBars.push(this);
+        this._resizeObserver.observe(this.bar[0], { box: 'border-box' });
+      }
+    }
+
+    _leaveLayout() {
+      const index = openBars.indexOf(this);
+
+      if (index !== -1) {
+        openBars.splice(index, 1);
+        this._resizeObserver.disconnect();
+        updateLayout();
+      }
+    }
+
+    _rememberFocus() {
+      const [element] = this.bar;
+
+      // Not through jQuery: older versions simulate focusin and may leave out
+      // relatedTarget, which is the element that had focus until now.
+      element.addEventListener('focusin', ({ relatedTarget }) => {
+        if (relatedTarget && !element.contains(relatedTarget)) {
+          this._previousFocus = relatedTarget;
+        }
+      });
+    }
+
+    _restoreFocus() {
+      const target = this._previousFocus;
+      this._previousFocus = null;
+
+      if (
+        this.settings.returnFocus &&
+        target &&
+        this.bar[0].contains(document.activeElement)
+      ) {
+        target.focus({ preventScroll: true });
       }
     }
 
@@ -277,6 +383,65 @@
             this.hide();
           }
         });
+    }
+  }
+
+  /** @returns {'top'|'bottom'} Anything unknown counts as the top. */
+  function getEdge(position) {
+    return position === 'bottom' ? 'bottom' : 'top';
+  }
+
+  /** Lines up the open bars, and makes room for them in the page. */
+  function updateLayout() {
+    for (const edge of ['top', 'bottom']) {
+      let stacked = 0;
+      let pushed = 0;
+
+      for (const { bar, settings } of openBars) {
+        const { height } = bar[0].getBoundingClientRect();
+
+        // No height: the page has hidden the element itself.
+        if (getEdge(settings.position) === edge && height > 0) {
+          const offset = settings.stack ? stacked : 0;
+
+          if (settings.stack) {
+            bar.css(edge, `${offset}px`);
+            stacked += height;
+          }
+          if (settings.pushContent) {
+            pushed = Math.max(pushed, offset + height);
+          }
+        }
+      }
+
+      pushPage(edge, pushed);
+    }
+  }
+
+  /**
+   * Pads <html>, as <body> is more likely to have padding of its own. The CSS
+   * variable is for fixed headers, which padding does not move.
+   *
+   * @param {'top'|'bottom'} edge
+   * @param {number} size In pixels. 0 puts everything back.
+   */
+  function pushPage(edge, size) {
+    const root = document.documentElement;
+    const property = `padding-${edge}`;
+    const variable = `--peek-a-bar-${edge}`;
+
+    if (size > 0) {
+      pagePadding[edge] = pagePadding[edge] || {
+        inline: root.style.getPropertyValue(property),
+        size:
+          parseFloat(getComputedStyle(root).getPropertyValue(property)) || 0,
+      };
+      root.style.setProperty(property, `${pagePadding[edge].size + size}px`);
+      root.style.setProperty(variable, `${size}px`);
+    } else if (pagePadding[edge]) {
+      root.style.setProperty(property, pagePadding[edge].inline);
+      root.style.removeProperty(variable);
+      delete pagePadding[edge];
     }
   }
 

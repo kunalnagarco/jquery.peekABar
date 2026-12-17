@@ -64,7 +64,17 @@
   },
   "keywords": [
     "jquery-plugin",
-    "ecosystem:jquery"
+    "ecosystem:jquery",
+    "jquery",
+    "notification",
+    "notification-bar",
+    "notify",
+    "toast",
+    "alert",
+    "banner",
+    "announcement-bar",
+    "cookie-banner",
+    "sticky-bar"
   ],
   "homepage": "https://kunalnagarco.github.io/jquery.peekABar/",
   "bugs": {

@@ -105,6 +105,31 @@ declare namespace peekABar {
      * @default false
      */
     respectReducedMotion?: boolean;
+    /**
+     * Move the page out of the way while the bar is open, instead of covering it.
+     * Headers with a fixed position need `top: var(--peek-a-bar-top, 0px)`. Since
+     * 5.4.0.
+     * @default false
+     */
+    pushContent?: boolean;
+    /**
+     * Line the bar up with other open bars that have `stack` on and the same
+     * `position`, instead of covering them. Since 5.4.0.
+     * @default false
+     */
+    stack?: boolean;
+    /**
+     * How screen readers announce the message: `'status'` waits for a pause,
+     * `'alert'` interrupts. Since 5.4.0.
+     * @default 'status'
+     */
+    role?: 'status' | 'alert';
+    /**
+     * When the bar closes while it has keyboard focus, move focus back to where
+     * it was before. Since 5.4.0.
+     * @default false
+     */
+    returnFocus?: boolean;
     /** Called when the show animation completes, with the `show()` argument. */
     onShow?(this: Bar, message?: Message): void;
     /** Called when the hide animation completes. */
@@ -132,6 +157,16 @@ declare namespace peekABar {
      * event handler.
      */
     hide(this: void): void;
+    /**
+     * Hides the bar if it is open, and shows it otherwise. Can be passed directly
+     * as an event handler. Since 5.4.0.
+     */
+    toggle(this: void, message?: Message | JQuery.TriggeredEvent | Event): void;
+    /**
+     * Whether the bar is open or opening. A bar that is closing does not count.
+     * Since 5.4.0.
+     */
+    isVisible(this: void): boolean;
     /** Removes the bar from the page without calling `onShow` or `onHide`. */
     destroy(this: void): void;
   }
