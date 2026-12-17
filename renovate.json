@@ -1,6 +1,10 @@
 {
   "extends": ["github>kunalnagarco/renovate-configs"],
   "minimumReleaseAge": "7 days",
+  "lockFileMaintenance": {
+    "description": "Yarn checks the age itself (npmMinimalAgeGate in .yarnrc.yml). Renovate can't, so its check would stay pending forever",
+    "minimumReleaseAge": null
+  },
   "packageRules": [
     {
       "description": "Old jQuery majors, kept to test the supported range",
