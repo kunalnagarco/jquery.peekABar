@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.4.0](https://github.com/kunalnagarco/jquery.peekABar/compare/v5.3.0...v5.4.0) (2026-12-17)
+
+### Features
+
+* add pushContent, stack, role and returnFocus options, and toggle() and isVisible() ([#200](https://github.com/kunalnagarco/jquery.peekABar/issues/200)) ([76724e0](https://github.com/kunalnagarco/jquery.peekABar/commit/76724e09d3c16aa63e4fd1ab95cfc9a89f2e152d))
+
 ## [5.3.0](https://github.com/kunalnagarco/jquery.peekABar/compare/v5.2.1...v5.3.0) (2026-12-16)
 
 ### Features
