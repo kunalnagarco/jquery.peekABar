@@ -60,8 +60,10 @@ runtime dependency, or in esbuild or Sass if it affects the built files.
 Dependencies run in the job that publishes to npm, so `.yarnrc.yml` is strict:
 
 - **Versions must be at least 7 days old.** Yarn calls newer ones "quarantined".
-  Renovate waits too. For an urgent security fix, add the package to
-  `npmPreapprovedPackages` in `.yarnrc.yml`, and remove it again later.
+  Renovate waits too, except for lockfile maintenance, where only Yarn checks the
+  age. That update fails while any version pinned in `package.json` is too new.
+  For an urgent security fix, add the package to `npmPreapprovedPackages` in
+  `.yarnrc.yml`, and remove it again later.
 - **Install scripts are disabled.** If a new package really needs one, allow only
   that package through `dependenciesMeta` in `package.json`.
 
