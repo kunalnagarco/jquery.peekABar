@@ -74,6 +74,57 @@ for (const [version, jquery] of Object.entries(JQUERY_VERSIONS)) {
       });
     }
 
+    test('moves the page and the next bar along', async ({ page }) => {
+      const top = (selector) =>
+        page.evaluate(
+          (selector) =>
+            document.querySelector(selector).getBoundingClientRect().y,
+          selector,
+        );
+      const before = await top('main');
+
+      await page.evaluate(() => {
+        const options = {
+          stack: true,
+          pushContent: true,
+          animation: { duration: 300 },
+        };
+        window.first = $.peekABar({ ...options, cssClass: 'first' });
+        window.second = $.peekABar({ ...options, cssClass: 'second' });
+        // Where the page is in every frame, to check that it slides along.
+        window.positions = [];
+        requestAnimationFrame(function record() {
+          const main = document.querySelector('main');
+          window.positions.push(main.getBoundingClientRect().y);
+          requestAnimationFrame(record);
+        });
+        window.first.show();
+      });
+      await page.waitForFunction(() => !$('.first').is(':animated'));
+      const height = (await page.locator('.first').boundingBox()).height;
+      expect(await top('main')).toBeCloseTo(before + height, 1);
+      const positions = await page.evaluate(() => window.positions);
+      expect(
+        positions.some((y) => y > before + 1 && y < before + height - 1),
+      ).toBe(true);
+
+      await page.evaluate(() => window.second.show());
+      await page.waitForFunction(() => !$('.second').is(':animated'));
+      expect(await top('.second')).toBeCloseTo(height, 1);
+      expect(await top('main')).toBeCloseTo(before + height * 2, 1);
+
+      await page.evaluate(() => window.first.hide());
+      await expect(page.locator('.first')).toBeHidden();
+      await expect.poll(() => top('.second')).toBe(0);
+      expect(await top('main')).toBeCloseTo(before + height, 1);
+
+      await page.evaluate(() => window.second.destroy());
+      expect(await top('main')).toBe(before);
+      expect(
+        await page.evaluate(() => document.documentElement.style.length),
+      ).toBe(0);
+    });
+
     test('closes with the keyboard', async ({ page }) => {
       const bar = page.getByRole('status');
       await page.evaluate(() =>
@@ -209,6 +260,88 @@ test.describe('in the page', () => {
 
     expect(visible).toEqual([true, false]);
   });
+
+  test('keeps the page clear when the message wraps', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const overlap = () =>
+      page.evaluate(() => {
+        const bar = document.querySelector('.peek-a-bar');
+        const header = document.querySelector('header');
+        return (
+          bar.getBoundingClientRect().bottom -
+          header.getBoundingClientRect().top
+        );
+      });
+    await page.evaluate(() => {
+      const style = 'position: fixed; top: var(--peek-a-bar-top, 0px)';
+      $('body').prepend(`<header style="${style}">Header</header>`);
+      $.peekABar({
+        text: 'Some words that wrap. '.repeat(8),
+        pushContent: true,
+        animation: { duration: 0 },
+      }).show();
+    });
+    const bar = page.locator('.peek-a-bar');
+    const { height } = await bar.boundingBox();
+    await expect.poll(overlap).toBeCloseTo(0, 1);
+
+    await page.setViewportSize({ width: 320, height: 600 });
+
+    await expect
+      .poll(async () => (await bar.boundingBox()).height)
+      .toBeGreaterThan(height);
+    await expect.poll(overlap).toBeCloseTo(0, 1);
+    expect(errors).toEqual([]);
+  });
+
+  test('makes room below the page for a bottom bar', async ({ page }) => {
+    await page.evaluate(() =>
+      $.peekABar({
+        position: 'bottom',
+        pushContent: true,
+        animation: { duration: 0 },
+      }).show(),
+    );
+
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          window.scrollTo(0, document.documentElement.scrollHeight);
+          const main = document.querySelector('main').getBoundingClientRect();
+          const bar = document
+            .querySelector('.peek-a-bar')
+            .getBoundingClientRect();
+          return main.bottom <= bar.top;
+        }),
+      )
+      .toBe(true);
+  });
+
+  for (const key of ['Enter', 'Space']) {
+    test(`returns focus after closing with ${key}`, async ({ page }) => {
+      await page.evaluate(() => {
+        window.clicks = 0;
+        $('<button id="opener">Open</button>')
+          .on('click', () => window.clicks++)
+          .appendTo('main')
+          .trigger('focus');
+        $.peekABar({
+          closeButton: true,
+          returnFocus: true,
+          animation: { duration: 50 },
+        }).show();
+      });
+      await page.getByRole('button', { name: 'Close' }).focus();
+
+      await page.keyboard.press(key);
+
+      await expect(page.locator('.peek-a-bar')).toBeHidden();
+      await expect(page.locator('#opener')).toBeFocused();
+      // The key press must not reach the button that gets focus.
+      expect(await page.evaluate(() => window.clicks)).toBe(0);
+    });
+  }
 
   test('has no detectable accessibility problems', async ({ page }) => {
     await page.evaluate(() =>

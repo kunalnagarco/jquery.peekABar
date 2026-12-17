@@ -50,6 +50,7 @@ test('every demo shows and hides its bar', async ({ page }) => {
     'cssclass',
     'opacity',
     'posbar',
+    'pushcontent',
   ]) {
     await test.step(name, async () => {
       await page.locator(`.btn-${name}-show`).click();
@@ -59,6 +60,24 @@ test('every demo shows and hides its bar', async ({ page }) => {
       await expect(bar).toHaveCount(0);
     });
   }
+});
+
+test('the stacked bars do not cover each other', async ({ page }) => {
+  await page.goto('http://docs.test/');
+  const bars = page.locator('.peek-a-bar:visible');
+
+  await page.locator('.btn-stack-show').click();
+
+  await expect(bars).toHaveCount(2);
+  await page.waitForFunction(() => !$('.peek-a-bar').is(':animated'));
+  const [first, second] = await Promise.all([
+    bars.nth(0).boundingBox(),
+    bars.nth(1).boundingBox(),
+  ]);
+  expect(second.y).toBeCloseTo(first.y + first.height, 1);
+
+  await page.locator('.btn-stack-hide').dispatchEvent('click');
+  await expect(bars).toHaveCount(0);
 });
 
 test('the mobile menu opens', async ({ page }) => {

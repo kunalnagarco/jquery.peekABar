@@ -19,6 +19,10 @@ const options: peekABar.Options = {
   closeButton: true,
   closeButtonLabel: 'Close',
   respectReducedMotion: true,
+  pushContent: true,
+  stack: true,
+  role: 'alert',
+  returnFocus: true,
   onShow(message) {
     const shown: string | undefined = message?.html;
     this.bar.addClass(shown ?? 'shown');
@@ -36,9 +40,13 @@ bar.show();
 bar.show({ html: '<b>Hi</b>' });
 withNew.show({ text: 'Hi' });
 imported.hide();
+imported.toggle();
+imported.toggle({ text: 'Hi' });
+const open: boolean = imported.isVisible();
+$.peekABar.defaults.stack = open;
 
 // Methods work as event handlers.
-$('button').on('click', bar.show).on('click', bar.hide);
+$('button').on('click', bar.show).on('click', bar.hide).on('click', bar.toggle);
 document.addEventListener('click', bar.show);
 
 // Settings and defaults are always filled in.
@@ -52,7 +60,9 @@ $.peekABar({ colour: 'red' });
 $.peekABar({ position: 'left' });
 // @ts-expect-error -- not an animation
 $.peekABar({ animation: { type: 'spin' } });
+// @ts-expect-error -- not a supported role
+$.peekABar({ role: 'dialog' });
 // @ts-expect-error -- needs a message object
 bar.show('Hi');
 // @ts-expect-error -- unknown method
-bar.toggle();
+bar.open();

@@ -11,6 +11,7 @@ A jQuery plugin for showing a notification bar at the top or bottom of the page.
 - [Installation](#installation)
 - [Quick start](#quick-start)
 - [Options](#options)
+- [Page layout](#page-layout)
 - [Callbacks](#callbacks)
 - [Methods](#methods)
 - [Page-wide defaults](#page-wide-defaults)
@@ -86,6 +87,46 @@ All options are optional.
 | `closeButton`          | `boolean`          | `false`                | Add a close button.                                                                                                                                                                               |
 | `closeButtonLabel`     | `string`           | `'Close'`              | Name of the close button for screen readers. Translate it if your page is not in English.                                                                                                         |
 | `respectReducedMotion` | `boolean`          | `false`                | Skip the animation for people whose system asks for [reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion). `onShow` and `onHide` then run immediately. |
+| `pushContent`          | `boolean`          | `false`                | [Move the page](#page-layout) out of the way while the bar is open, instead of covering it.                                                                                                       |
+| `stack`                | `boolean`          | `false`                | [Line the bar up](#page-layout) with other open bars that have `stack` on and the same `position`, instead of covering them.                                                                      |
+| `role`                 | `string`           | `'status'`             | How screen readers [announce the message](#accessibility): `'status'` waits for a pause, `'alert'` interrupts.                                                                                    |
+| `returnFocus`          | `boolean`          | `false`                | When the bar closes while it has keyboard focus, move focus back to where it was before.                                                                                                          |
+
+## Page layout
+
+By default, the bar covers the edge of the page, and bars in the same position
+cover each other. Two options change that, and they can be combined:
+
+```js
+$.peekABar.defaults.pushContent = true;
+$.peekABar.defaults.stack = true;
+```
+
+**`pushContent`** adds padding to the `<html>` element, as high as the bar, and
+removes it once the bar is hidden. Elements with a `fixed`, `sticky` or
+`absolute` position may not move along. Place those with the CSS variable
+`--peek-a-bar-top` or `--peek-a-bar-bottom`, which holds the same height:
+
+```css
+.my-fixed-header {
+  position: fixed;
+  top: var(--peek-a-bar-top, 0px);
+}
+```
+
+If your page sets `height: 100%` on `<html>`, a bar at the bottom still covers the
+end of the page. Add the space to your last element instead:
+
+```css
+.my-footer {
+  padding-bottom: var(--peek-a-bar-bottom, 0px);
+}
+```
+
+**`stack`** places the first bar you show at the edge, and later ones next to it.
+When one closes, the others move up. Only bars with `stack` on are lined up.
+
+Both follow the slide animation. With `fade`, everything moves in one step.
 
 ## Callbacks
 
@@ -113,11 +154,13 @@ const bar = $.peekABar({
 
 ## Methods
 
-| Method             | Description                                                                                                                            |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `bar.show([args])` | Shows the bar. `args.html` or `args.text` replaces its content, and stays in place for later calls. Restarts the `autohide` countdown. |
-| `bar.hide()`       | Hides the bar and cancels the `autohide` countdown.                                                                                    |
-| `bar.destroy()`    | Removes the bar from the page and cancels its animation and countdown without calling `onShow` or `onHide`.                            |
+| Method               | Description                                                                                                                            |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `bar.show([args])`   | Shows the bar. `args.html` or `args.text` replaces its content, and stays in place for later calls. Restarts the `autohide` countdown. |
+| `bar.hide()`         | Hides the bar and cancels the `autohide` countdown.                                                                                    |
+| `bar.toggle([args])` | Hides the bar if it is open, and shows it otherwise. `args` is passed on to `show()`.                                                  |
+| `bar.isVisible()`    | Returns `true` while the bar is open or opening, and `false` once it starts closing.                                                   |
+| `bar.destroy()`      | Removes the bar from the page and cancels its animation and countdown without calling `onShow` or `onHide`.                            |
 
 The methods can be used directly as event handlers:
 
@@ -168,10 +211,14 @@ If you load the plugin with a script tag, add this to one of your files instead:
 - The message has `role="status"`, which marks it as a polite live region for
   screen readers. Support for announcing a region as it appears varies, so do not
   make the bar the only place where critical information is shown.
+- For urgent messages, such as a failed payment, set `role` to `'alert'`. It
+  interrupts whatever the screen reader is saying, so use it sparingly.
 - Prefer `closeButton` over `closeOnClick`: it is easier to discover and to use
   with a screen reader.
 - With `closeOnClick`, the bar can be focused with <kbd>Tab</kbd> and closed with
   <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>Escape</kbd>.
+- Turn on `returnFocus` along with either of those. Otherwise, keyboard users lose
+  their place in the page when they close the bar.
 - Avoid `autohide` for long or important messages: some people need more time to
   read them. If you do use it, turn on `pauseOnHover`.
 - Turn on `respectReducedMotion`, since animation can make some people unwell.
