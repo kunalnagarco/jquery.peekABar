@@ -55,7 +55,7 @@
     "jquery-2": "npm:jquery@2.2.4",
     "jquery-3": "npm:jquery@3.7.1",
     "jsdom": "29.1.1",
-    "prettier": "3.8.1",
+    "prettier": "3.10.3",
     "sass": "1.85.1",
     "semantic-release": "26.0.2",
     "typescript": "7.0.2",
