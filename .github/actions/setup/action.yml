@@ -7,12 +7,14 @@ runs:
     - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
       with:
         node-version-file: .nvmrc
-    # Corepack resolves the Yarn version pinned in package.json's
-    # "packageManager" field. Enable it after setup-node so the yarn shim binds
-    # to the active Node.
+    # Corepack installs the Yarn version pinned in package.json's
+    # "packageManager" field, and checks its hash. Node 26 no longer includes
+    # Corepack, so install a pinned version of it after setup-node.
     - name: Enable Corepack
       shell: bash
-      run: corepack enable
+      run: |
+        npm install --global --ignore-scripts corepack@0.37.0
+        corepack enable
     - name: Cache node_modules
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
