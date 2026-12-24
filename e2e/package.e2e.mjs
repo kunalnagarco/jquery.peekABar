@@ -56,6 +56,11 @@ test.describe('commit messages decide the release', () => {
     ['fix(deps): x', 'patch'],
     ['chore: x', 'patch'],
     ['refactor: x', 'patch'],
+    ['perf: x', 'patch'],
+    // As GitHub writes a squash merge.
+    ['feat: x (#200)\n\n* a\n* b', 'minor'],
+    ['fix(deps): x (#201)\n\nBody.', 'patch'],
+    ['chore(deps): x (#195)', null],
     ['chore(deps): x', null],
     ['docs: x', null],
     ['ci: x', null],

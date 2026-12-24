@@ -3,16 +3,16 @@
 ## Setup
 
 This project uses [Yarn 4](https://yarnpkg.com/), pinned via the `packageManager`
-field and managed by [Corepack](https://nodejs.org/api/corepack.html) (bundled
-with the Node version this project uses). Enable Corepack once, then install and build:
+field and managed by [Corepack](https://github.com/nodejs/corepack). Use the
+Node version in `.nvmrc` (for example with `nvm use`). It no longer includes
+Corepack, so install that once, then install and build:
 
 ```bash
+npm install --global corepack@0.37.0
 corepack enable        # activates the pinned Yarn version automatically
 yarn install --immutable
 yarn build
 ```
-
-The Node version is pinned in `.nvmrc`.
 
 ## Commands
 
