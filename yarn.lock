@@ -656,7 +656,7 @@ __metadata:
     jquery: "npm:4.1.0"
     jquery-1: "npm:jquery@1.12.4"
     jquery-2: "npm:jquery@2.2.4"
-    jquery-3: "npm:jquery@3.7.1"
+    jquery-3: "npm:jquery@3.8.0"
     jsdom: "npm:29.1.1"
     prettier: "npm:3.10.3"
     sass: "npm:1.85.1"
@@ -3515,10 +3515,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"jquery-3@npm:jquery@3.7.1":
-  version: 3.7.1
-  resolution: "jquery@npm:3.7.1"
-  checksum: 10c0/808cfbfb758438560224bf26e17fcd5afc7419170230c810dd11f5c1792e2263e2970cca8d659eb84fcd9acc301edb6d310096e450277d54be4f57071b0c82d9
+"jquery-3@npm:jquery@3.8.0":
+  version: 3.8.0
+  resolution: "jquery@npm:3.8.0"
+  checksum: 10c0/e9e8b764042dd19adcfadb311b01d4d77a8c0094b70fd54c9310ed692d6aad0b5ffd1ad3759a8b453117c57327f33a15829b66dbff37c9ed446d8c06e1169cb0
   languageName: node
   linkType: hard
 
