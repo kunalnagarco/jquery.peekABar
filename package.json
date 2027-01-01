@@ -49,7 +49,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "jquery": "4.1.0",
     "jquery-1": "npm:jquery@1.12.4",
     "jquery-2": "npm:jquery@2.2.4",
