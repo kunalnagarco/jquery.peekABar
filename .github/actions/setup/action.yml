@@ -4,7 +4,7 @@ description: Installs the pinned Node and Yarn versions and all dependencies.
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version-file: .nvmrc
     # Corepack installs the Yarn version pinned in package.json's
